@@ -1517,6 +1517,32 @@ public sealed record class UserProfile : JsonModel
         }
     }
 
+    /// <summary>
+    /// Public work history entries shown on the profile.
+    /// </summary>
+    public IReadOnlyList<global::XTwitterScraper.Models.UserWorkExperienceEntry>? WorkExperience
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<
+                ImmutableArray<global::XTwitterScraper.Models.UserWorkExperienceEntry>
+            >("workExperience");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<global::XTwitterScraper.Models.UserWorkExperienceEntry>?>(
+                "workExperience",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -1597,6 +1623,10 @@ public sealed record class UserProfile : JsonModel
         _ = this.BusinessProfileState;
         _ = this.SubscribersCount;
         this.VerificationReason?.Validate();
+        foreach (var item in this.WorkExperience ?? [])
+        {
+            item.Validate();
+        }
     }
 
     public UserProfile() { }
