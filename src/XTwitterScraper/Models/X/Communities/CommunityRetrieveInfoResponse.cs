@@ -2039,6 +2039,32 @@ public sealed record class Creator : JsonModel
     }
 
     /// <summary>
+    /// Public work history entries shown on the profile.
+    /// </summary>
+    public IReadOnlyList<global::XTwitterScraper.Models.UserWorkExperienceEntry>? WorkExperience
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<
+                ImmutableArray<global::XTwitterScraper.Models.UserWorkExperienceEntry>
+            >("workExperience");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<global::XTwitterScraper.Models.UserWorkExperienceEntry>?>(
+                "workExperience",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
+    /// <summary>
     /// Structured profile bio with entity annotations
     /// </summary>
     public IReadOnlyDictionary<string, JsonElement>? ProfileBio
@@ -2144,6 +2170,10 @@ public sealed record class Creator : JsonModel
         this.VerificationReason?.Validate();
         _ = this.CommunityRole;
         _ = this.ProfileBio;
+        foreach (var item in this.WorkExperience ?? [])
+        {
+            item.Validate();
+        }
     }
 
     public Creator() { }
@@ -4338,6 +4368,32 @@ public sealed record class CommunityMembersFacepile : JsonModel
     }
 
     /// <summary>
+    /// Public work history entries shown on the profile.
+    /// </summary>
+    public IReadOnlyList<global::XTwitterScraper.Models.UserWorkExperienceEntry>? WorkExperience
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<
+                ImmutableArray<global::XTwitterScraper.Models.UserWorkExperienceEntry>
+            >("workExperience");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<global::XTwitterScraper.Models.UserWorkExperienceEntry>?>(
+                "workExperience",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
+    /// <summary>
     /// Structured profile bio with entity annotations
     /// </summary>
     public IReadOnlyDictionary<string, JsonElement>? ProfileBio
@@ -4443,6 +4499,10 @@ public sealed record class CommunityMembersFacepile : JsonModel
         this.VerificationReason?.Validate();
         _ = this.CommunityRole;
         _ = this.ProfileBio;
+        foreach (var item in this.WorkExperience ?? [])
+        {
+            item.Validate();
+        }
     }
 
     public CommunityMembersFacepile() { }

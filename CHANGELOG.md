@@ -1,10 +1,22 @@
 # Changelog
 
-## 0.6.3 (2026-11-18)
+## Unreleased
 
-[Full changelog from v0.6.2 to v0.6.3](https://github.com/Xquik-dev/x-twitter-scraper-csharp/compare/v0.6.2...v0.6.3)
+- `UserProfile` carries `WorkExperience`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `Title`, `CompanyName`, `EmploymentType`, `Location`, `Description`, start and end month and year, the `CompanyImage` and the linked `CompanyUser` account. A current role has no `EndMonth` or `EndYear`. A Community's `Creator` and members and a post's `TweetAuthor` carry it too.
+
+## 0.7.0 (2026-11-24)
+
+[Full changelog from v0.6.2 to v0.7.0](https://github.com/Xquik-dev/x-twitter-scraper-csharp/compare/v0.6.2...v0.7.0)
+
+### Breaking Changes
+
+* `FootballScheduleGame.Rankings` is required, as the API marks it, so code that builds a `FootballScheduleGame` with an initializer must now set it.
 
 ### Features
+
+* `ClientOptions.DefaultTimeout` is now 80 seconds, up from 1 minute, since some API reads take longer than a minute to answer. A `Timeout` you set works as before.
+* A post carries `CommunityUnavailable` when X shows no Community for it, and embedded posts carry it too. Its `Reason` is X's reason, as X writes it.
+* Each `FootballScheduleGame` from `X.Sports.ListGames` carries `Rankings`, the teams X ranks in its college football poll with their `Rank`. It is empty when X ranks neither team, and for the NFL.
 
 * `X.Users.RetrieveBatch` returns `NotFoundIDs` and `SuspendedIDs`, and `X.Users.RetrieveBatchTweets` returns those and `ProtectedIDs`. They split the unavailable IDs by X's answer. `NotFoundIDs` holds accounts that were deactivated or deleted, `SuspendedIDs` the accounts X suspended, and `ProtectedIDs` the users whose posts only approved followers see. Each reads null on an answer from before the split.
 * `X.AccountConnectionLinks.List` pages through your connect links, newest first, as `AccountConnectionLinkListResponse`. Pass `NextCursor` back as `Cursor` while `HasMore` is true.
