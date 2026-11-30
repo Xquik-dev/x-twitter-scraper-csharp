@@ -114,7 +114,7 @@ public class NextStepTest
     {
         var plain = Read<Error>($$"""{"error":"{{wire}}"}""");
         var typed = Read<Error>(
-            $$"""{"error":{"code":"{{wire}}","message":"m","type":"api_error"}}"""
+            $$$"""{"error":{"code":"{{{wire}}}","message":"m","type":"api_error"}}"""
         );
 
         Assert.True(plain.ErrorValue.TryPickLegacyErrorCode(out var plainCode));
