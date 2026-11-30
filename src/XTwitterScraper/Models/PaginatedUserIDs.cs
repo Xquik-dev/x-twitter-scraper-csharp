@@ -57,12 +57,34 @@ public sealed record class PaginatedUserIDs : JsonModel
         init { this._rawData.Set("next_cursor", value); }
     }
 
+    /// <summary>
+    /// What to do next. Only a page with more pages has it, and a final page leaves it out.
+    /// </summary>
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
         _ = this.IDs;
         _ = this.HasNextPage;
         _ = this.NextCursor;
+        _ = this.NextStep;
     }
 
     public PaginatedUserIDs() { }

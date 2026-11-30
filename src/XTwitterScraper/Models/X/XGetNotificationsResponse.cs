@@ -37,6 +37,27 @@ public sealed record class XGetNotificationsResponse : JsonModel
         init { this._rawData.Set("next_cursor", value); }
     }
 
+    /// <summary>
+    /// What to do next. Only a page with more pages has it, and a final page leaves it out.
+    /// </summary>
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
     public required IReadOnlyList<Notification> Notifications
     {
         get
@@ -58,6 +79,7 @@ public sealed record class XGetNotificationsResponse : JsonModel
     {
         _ = this.HasNextPage;
         _ = this.NextCursor;
+        _ = this.NextStep;
         foreach (var item in this.Notifications)
         {
             item.Validate();

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `UserProfile` carries `WorkExperience`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `Title`, `CompanyName`, `EmploymentType`, `Location`, `Description`, start and end month and year, the `CompanyImage` and the linked `CompanyUser` account. A current role has no `EndMonth` or `EndYear`. A Community's `Creator` and members and a post's `TweetAuthor` carry it too.
+- Every page read's response carries `NextStep`, which says how to get the next page. A last page leaves it out, so it reads `null`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
+- `Error` carries `NextStep`, which says what to do next, and `LegacyErrorCode` and `Code` know `InvalidLanguage`, `InvalidLeague`, `InvalidGameID`, `UnsupportedLeague` and `GameNotFound`.
 
 ## 0.7.0 (2026-11-24)
 

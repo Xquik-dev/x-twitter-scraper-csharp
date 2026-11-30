@@ -124,6 +124,27 @@ public sealed record class TweetAnalysisPage : JsonModel
     }
 
     /// <summary>
+    /// What to do next. Only a page with more pages has it, and a final page leaves it out.
+    /// </summary>
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
+    /// <summary>
     /// What the topic filter asked &amp; how many posts it kept. Present when you send topic.
     /// </summary>
     public TopicFilterSummary? TopicFilter
@@ -181,6 +202,7 @@ public sealed record class TweetAnalysisPage : JsonModel
         this.AnalysisSummary.Validate();
         _ = this.HasNextPage;
         _ = this.NextCursor;
+        _ = this.NextStep;
         this.TopicFilter?.Validate();
         this.ImageFilter?.Validate();
     }

@@ -114,6 +114,27 @@ public sealed record class Error : JsonModel
         }
     }
 
+    /// <summary>
+    /// What to do next. Every JSON error answer has one, except 499 when the caller already hung up. A temporary error says to wait, then send the same request again. Retry-After names the wait when sent. Any other error names the change it needs and says the same request fails the same way.
+    /// </summary>
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -122,6 +143,7 @@ public sealed record class Error : JsonModel
         _ = this.Reason;
         _ = this.RetryAfter;
         _ = this.RetryAfterMs;
+        _ = this.NextStep;
     }
 
     public Error() { }
@@ -459,6 +481,11 @@ public enum LegacyErrorCode
     InvalidUserIds,
     InvalidUsername,
     InvalidJson,
+    InvalidLanguage,
+    InvalidLeague,
+    InvalidGameID,
+    UnsupportedLeague,
+    GameNotFound,
     InsufficientCredits,
     InsufficientScope,
     JobNotFound,
@@ -641,6 +668,11 @@ sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
             "invalid_user_ids" => LegacyErrorCode.InvalidUserIds,
             "invalid_username" => LegacyErrorCode.InvalidUsername,
             "invalid_json" => LegacyErrorCode.InvalidJson,
+            "invalid_language" => LegacyErrorCode.InvalidLanguage,
+            "invalid_league" => LegacyErrorCode.InvalidLeague,
+            "invalid_game_id" => LegacyErrorCode.InvalidGameID,
+            "unsupported_league" => LegacyErrorCode.UnsupportedLeague,
+            "game_not_found" => LegacyErrorCode.GameNotFound,
             "insufficient_credits" => LegacyErrorCode.InsufficientCredits,
             "insufficient_scope" => LegacyErrorCode.InsufficientScope,
             "job_not_found" => LegacyErrorCode.JobNotFound,
@@ -825,6 +857,11 @@ sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
                 LegacyErrorCode.InvalidUserIds => "invalid_user_ids",
                 LegacyErrorCode.InvalidUsername => "invalid_username",
                 LegacyErrorCode.InvalidJson => "invalid_json",
+                LegacyErrorCode.InvalidLanguage => "invalid_language",
+                LegacyErrorCode.InvalidLeague => "invalid_league",
+                LegacyErrorCode.InvalidGameID => "invalid_game_id",
+                LegacyErrorCode.UnsupportedLeague => "unsupported_league",
+                LegacyErrorCode.GameNotFound => "game_not_found",
                 LegacyErrorCode.InsufficientCredits => "insufficient_credits",
                 LegacyErrorCode.InsufficientScope => "insufficient_scope",
                 LegacyErrorCode.JobNotFound => "job_not_found",
@@ -1084,6 +1121,11 @@ public enum Code
     InvalidUserIds,
     InvalidUsername,
     InvalidJson,
+    InvalidLanguage,
+    InvalidLeague,
+    InvalidGameID,
+    UnsupportedLeague,
+    GameNotFound,
     InsufficientCredits,
     InsufficientScope,
     JobNotFound,
@@ -1265,6 +1307,11 @@ sealed class CodeConverter : JsonConverter<Code>
             "invalid_user_ids" => Code.InvalidUserIds,
             "invalid_username" => Code.InvalidUsername,
             "invalid_json" => Code.InvalidJson,
+            "invalid_language" => Code.InvalidLanguage,
+            "invalid_league" => Code.InvalidLeague,
+            "invalid_game_id" => Code.InvalidGameID,
+            "unsupported_league" => Code.UnsupportedLeague,
+            "game_not_found" => Code.GameNotFound,
             "insufficient_credits" => Code.InsufficientCredits,
             "insufficient_scope" => Code.InsufficientScope,
             "job_not_found" => Code.JobNotFound,
@@ -1444,6 +1491,11 @@ sealed class CodeConverter : JsonConverter<Code>
                 Code.InvalidUserIds => "invalid_user_ids",
                 Code.InvalidUsername => "invalid_username",
                 Code.InvalidJson => "invalid_json",
+                Code.InvalidLanguage => "invalid_language",
+                Code.InvalidLeague => "invalid_league",
+                Code.InvalidGameID => "invalid_game_id",
+                Code.UnsupportedLeague => "unsupported_league",
+                Code.GameNotFound => "game_not_found",
                 Code.InsufficientCredits => "insufficient_credits",
                 Code.InsufficientScope => "insufficient_scope",
                 Code.JobNotFound => "job_not_found",
