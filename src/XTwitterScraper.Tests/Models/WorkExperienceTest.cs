@@ -45,9 +45,12 @@ public class WorkExperienceTest
     };
 
     static T Read<T>(string fields)
+        where T : ModelBase => ReadJson<T>("{" + fields + "}");
+
+    static T ReadJson<T>(string json)
         where T : ModelBase
     {
-        var model = JsonSerializer.Deserialize<T>("{" + fields + "}", ModelBase.SerializerOptions);
+        var model = JsonSerializer.Deserialize<T>(json, ModelBase.SerializerOptions);
         Assert.NotNull(model);
         model.Validate();
         return model;
@@ -176,12 +179,12 @@ public class WorkExperienceTest
             WorkExperience = [role],
         };
 
-        var read = Read<UserProfile>(
-            JsonSerializer.Serialize(profile, ModelBase.SerializerOptions)[1..^1]
+        var read = ReadJson<UserProfile>(
+            JsonSerializer.Serialize(profile, ModelBase.SerializerOptions)
         );
 
         Assert.Equal(profile, read);
-        Assert.Equal(Read<UserWorkExperienceEntry>(PastRole[1..^1]), role);
+        Assert.Equal(ReadJson<UserWorkExperienceEntry>(PastRole), role);
     }
 
     [Fact]
@@ -232,7 +235,7 @@ public class WorkExperienceTest
     [Fact]
     public void ACopyEqualsItsSource()
     {
-        var role = Read<UserWorkExperienceEntry>(PastRole[1..^1]);
+        var role = ReadJson<UserWorkExperienceEntry>(PastRole);
         Assert.NotNull(role.CompanyImage);
         Assert.NotNull(role.CompanyUser);
 
