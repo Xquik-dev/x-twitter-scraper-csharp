@@ -259,6 +259,27 @@ public sealed record class SportsGamePosts : JsonModel
     }
 
     /// <summary>
+    /// What to do next. Only a page with more pages has it, and a final page leaves it out.
+    /// </summary>
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
+    /// <summary>
     /// The UTC time this filtered search has reached.
     /// </summary>
     public DateTimeOffset? ReadBackTo
@@ -411,6 +432,7 @@ public sealed record class SportsGamePosts : JsonModel
         }
         _ = this.HasNextPage;
         _ = this.NextCursor;
+        _ = this.NextStep;
         _ = this.ReadBackTo;
         _ = this.HiddenTimeline;
         _ = this.WindowComplete;

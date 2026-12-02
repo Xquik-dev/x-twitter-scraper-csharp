@@ -36,6 +36,27 @@ public record class PaginatedTweets : JsonModel
         init { this._rawData.Set("next_cursor", value); }
     }
 
+    /// <summary>
+    /// What to do next. Only a page with more pages has it, and a final page leaves it out.
+    /// </summary>
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
     public required IReadOnlyList<SearchTweet> Tweets
     {
         get
@@ -277,6 +298,7 @@ public record class PaginatedTweets : JsonModel
     {
         _ = this.HasNextPage;
         _ = this.NextCursor;
+        _ = this.NextStep;
         foreach (var item in this.Tweets)
         {
             item.Validate();
