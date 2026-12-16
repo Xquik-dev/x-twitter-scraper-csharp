@@ -201,6 +201,22 @@ AccountRetrieveResponse deserialized = await response.Deserialize();
 Console.WriteLine(deserialized);
 ```
 
+## Resume an account connection
+
+Use the attempt ID to check progress. If X asks for an email code, pass the challenge ID to `client.X.AccountConnectionChallenges.Submit`. A failed attempt can include a wait in milliseconds.
+
+```csharp
+var attempt = await client.X.AccountConnectionAttempts.Retrieve(attemptId);
+if (attempt.TryPickRequiresEmailCode(out var challenge))
+{
+    Console.WriteLine($"Submit the email code for {challenge.ChallengeID}");
+}
+else if (attempt.TryPickFailed(out var failure) && failure.RetryAfterMs is long wait)
+{
+    Console.WriteLine($"Wait {wait} ms before retrying.");
+}
+```
+
 ## Error handling
 
 API errors inherit from `XTwitterScraperApiException`.

@@ -155,16 +155,17 @@ public sealed record class Monitor : JsonModel
     }
 
     /// <summary>
-    /// Array of event types to subscribe to.
+    /// Keyword monitors accept post events such as TweetNew and TweetReply.
     /// </summary>
     public required IReadOnlyList<ApiEnum<string, EventType>> EventTypes
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<ImmutableArray<ApiEnum<string, EventType>>>(
-                "eventTypes"
-            );
+            var events = this._rawData.GetNotNullStruct<
+                ImmutableArray<ApiEnum<string, KeywordEventType>>
+            >("eventTypes");
+            return events.AsEvents();
         }
         init
         {
@@ -278,10 +279,7 @@ public sealed record class Monitor : JsonModel
     {
         _ = this.ID;
         _ = this.CreatedAt;
-        foreach (var item in this.EventTypes)
-        {
-            item.Validate();
-        }
+        KeywordEvents.Validate(this.EventTypes);
         _ = this.IsActive;
         _ = this.NextBillingAt;
         _ = this.Query;

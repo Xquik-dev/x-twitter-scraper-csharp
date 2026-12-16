@@ -731,6 +731,24 @@ public sealed record class Failed : JsonModel
         }
     }
 
+    public long? RetryAfterMs
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<long>("retryAfterMs");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("retryAfterMs", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -751,6 +769,7 @@ public sealed record class Failed : JsonModel
             throw new XTwitterScraperInvalidDataException("Invalid value given for constant");
         }
         _ = this.Reason;
+        _ = this.RetryAfterMs;
     }
 
     public Failed()
@@ -862,6 +881,22 @@ public sealed record class RequiresEmailCode : JsonModel
         init { this._rawData.Set("username", value); }
     }
 
+    public string ChallengeID
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("challengeId") ?? this.ID;
+        }
+        init
+        {
+            if (value != null)
+            {
+                this._rawData.Set("challengeId", value);
+            }
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -887,6 +922,7 @@ public sealed record class RequiresEmailCode : JsonModel
             throw new XTwitterScraperInvalidDataException("Invalid value given for constant");
         }
         _ = this.Username;
+        _ = this.ChallengeID;
     }
 
     public RequiresEmailCode()

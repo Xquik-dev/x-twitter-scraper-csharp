@@ -737,6 +737,22 @@ public sealed record class XAccountConnectionChallenge : JsonModel
         init { this._rawData.Set("username", value); }
     }
 
+    public string ChallengeID
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("challengeId") ?? this.ID;
+        }
+        init
+        {
+            if (value != null)
+            {
+                this._rawData.Set("challengeId", value);
+            }
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -762,6 +778,7 @@ public sealed record class XAccountConnectionChallenge : JsonModel
             throw new XTwitterScraperInvalidDataException("Invalid value given for constant");
         }
         _ = this.Username;
+        _ = this.ChallengeID;
     }
 
     public XAccountConnectionChallenge()

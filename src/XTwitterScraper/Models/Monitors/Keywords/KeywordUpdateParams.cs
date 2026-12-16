@@ -31,16 +31,17 @@ public record class KeywordUpdateParams : ParamsBase
     public string? ID { get; init; }
 
     /// <summary>
-    /// Array of event types to subscribe to.
+    /// Keyword monitors accept post events such as TweetNew and TweetReply.
     /// </summary>
     public IReadOnlyList<ApiEnum<string, EventType>>? EventTypes
     {
         get
         {
             this._rawBodyData.Freeze();
-            return this._rawBodyData.GetNullableStruct<ImmutableArray<ApiEnum<string, EventType>>>(
-                "eventTypes"
-            );
+            var events = this._rawBodyData.GetNullableStruct<
+                ImmutableArray<ApiEnum<string, KeywordEventType>>
+            >("eventTypes");
+            return events?.AsEvents();
         }
         init
         {
@@ -49,6 +50,7 @@ public record class KeywordUpdateParams : ParamsBase
                 return;
             }
 
+            KeywordEvents.Validate(value);
             this._rawBodyData.Set<ImmutableArray<ApiEnum<string, EventType>>?>(
                 "eventTypes",
                 value == null ? null : ImmutableArray.ToImmutableArray(value)
