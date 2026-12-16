@@ -85,10 +85,15 @@ static class KeywordEvents
 {
     internal static IReadOnlyList<ApiEnum<string, EventType>> AsEvents(
         this ImmutableArray<ApiEnum<string, KeywordEventType>> events
-    ) => events.Select(item => new ApiEnum<string, EventType>(item.Json)).ToImmutableArray();
+    ) => [.. events.Select(item => new ApiEnum<string, EventType>(item.Json))];
 
     internal static void Validate(IReadOnlyList<ApiEnum<string, EventType>> events)
     {
+        if (events.Count is < 1 or > 10)
+        {
+            throw new XTwitterScraperInvalidDataException("Choose 1 to 10 keyword events.");
+        }
+
         foreach (var item in events)
         {
             new ApiEnum<string, KeywordEventType>(item.Json).Validate();

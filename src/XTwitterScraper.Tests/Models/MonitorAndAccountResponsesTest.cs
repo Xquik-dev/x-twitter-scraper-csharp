@@ -66,6 +66,9 @@ public class MonitorAndAccountResponsesTest
         );
         Assert.Equal(EventType.TweetReply, Assert.Single(monitor.EventTypes).Value());
         Assert.Throws<XTwitterScraperInvalidDataException>(() =>
+            new KeywordCreateParams { Query = "space", EventTypes = [] }
+        );
+        Assert.Throws<XTwitterScraperInvalidDataException>(() =>
             new KeywordUpdateParams { EventTypes = [EventType.ProfileBioChanged] }
         );
     }
