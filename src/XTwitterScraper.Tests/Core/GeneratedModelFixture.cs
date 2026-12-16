@@ -9,6 +9,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using XTwitterScraper.Core;
+using EventType = XTwitterScraper.Models.EventType;
 
 namespace XTwitterScraper.Tests.Core;
 
@@ -288,6 +289,10 @@ static class GeneratedModelFixture
                 ModelBase.SerializerOptions
             );
             return Activator.CreateInstance(type, element) ?? UnsupportedValue;
+        }
+        if (type == typeof(IReadOnlyList<ApiEnum<string, EventType>>))
+        {
+            return new List<ApiEnum<string, EventType>> { EventType.TweetNew };
         }
         if (type.IsArray)
         {

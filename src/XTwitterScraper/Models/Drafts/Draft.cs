@@ -84,6 +84,16 @@ public sealed record class Draft : JsonModel
         }
     }
 
+    public required DateTimeOffset UpdatedAt
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNotNullStruct<DateTimeOffset>("updatedAt");
+        }
+        init { this._rawData.Set("updatedAt", value); }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -92,6 +102,7 @@ public sealed record class Draft : JsonModel
         _ = this.Text;
         _ = this.Goal;
         _ = this.Topic;
+        _ = this.UpdatedAt;
     }
 
     public Draft() { }

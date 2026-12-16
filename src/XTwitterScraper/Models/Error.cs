@@ -4,6 +4,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -52,7 +53,7 @@ public sealed record class Error : JsonModel
     }
 
     /// <summary>
-    /// Machine-readable reason for a login cooldown.
+    /// Machine-readable reason for the failure.
     /// </summary>
     public string? Reason
     {
@@ -135,6 +136,134 @@ public sealed record class Error : JsonModel
         }
     }
 
+    public string? Parameter
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("parameter");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("parameter", value);
+        }
+    }
+
+    public IReadOnlyList<string>? Required
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("required");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("required", ImmutableArray.ToImmutableArray(value));
+        }
+    }
+
+    public string? RequiredPermission
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("requiredPermission");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("requiredPermission", value);
+        }
+    }
+
+    public string? RequiredScope
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("requiredScope");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("requiredScope", value);
+        }
+    }
+
+    public IReadOnlyList<string>? AllowedFields
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("allowedFields");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("allowedFields", ImmutableArray.ToImmutableArray(value));
+        }
+    }
+
+    public IReadOnlyList<FieldError>? FieldErrors
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<FieldError>>("fieldErrors");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("fieldErrors", ImmutableArray.ToImmutableArray(value));
+        }
+    }
+
+    public IReadOnlyList<PaginatedTweetsSkipped>? Skipped
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<PaginatedTweetsSkipped>>(
+                "skipped"
+            );
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("skipped", ImmutableArray.ToImmutableArray(value));
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -144,6 +273,16 @@ public sealed record class Error : JsonModel
         _ = this.RetryAfter;
         _ = this.RetryAfterMs;
         _ = this.NextStep;
+        _ = this.Parameter;
+        _ = this.Required;
+        _ = this.RequiredPermission;
+        _ = this.RequiredScope;
+        _ = this.AllowedFields;
+        _ = this.FieldErrors;
+        foreach (var item in this.Skipped ?? [])
+        {
+            item.Validate();
+        }
     }
 
     public Error() { }
@@ -180,6 +319,14 @@ public sealed record class Error : JsonModel
         this.ErrorValue = errorValue;
     }
 }
+
+public sealed record FieldError(
+    [property: JsonPropertyName("code")] string Code,
+    [property: JsonPropertyName("field")] string Field,
+    [property: JsonPropertyName("message")] string Message,
+    [property: JsonPropertyName("path")] string Path,
+    [property: JsonPropertyName("suggestion")] string? Suggestion = null
+);
 
 class ErrorFromRaw : IFromRawJson<Error>
 {
@@ -625,6 +772,8 @@ public enum LegacyErrorCode
     XWriteAmbiguous,
     XWriteFailed,
     TooManyIds,
+    UnsupportedCursorParameter,
+    XUsernameTaken,
 }
 
 sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
@@ -812,6 +961,8 @@ sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
             "x_write_ambiguous" => LegacyErrorCode.XWriteAmbiguous,
             "x_write_failed" => LegacyErrorCode.XWriteFailed,
             "too_many_ids" => LegacyErrorCode.TooManyIds,
+            "unsupported_cursor_parameter" => LegacyErrorCode.UnsupportedCursorParameter,
+            "x_username_taken" => LegacyErrorCode.XUsernameTaken,
             _ => (LegacyErrorCode)(-1),
         };
     }
@@ -1001,6 +1152,8 @@ sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
                 LegacyErrorCode.XWriteAmbiguous => "x_write_ambiguous",
                 LegacyErrorCode.XWriteFailed => "x_write_failed",
                 LegacyErrorCode.TooManyIds => "too_many_ids",
+                LegacyErrorCode.UnsupportedCursorParameter => "unsupported_cursor_parameter",
+                LegacyErrorCode.XUsernameTaken => "x_username_taken",
                 _ => throw new XTwitterScraperInvalidDataException(
                     string.Format("Invalid value '{0}' in {1}", value, nameof(value))
                 ),
@@ -1045,12 +1198,50 @@ public sealed record class StructuredError : JsonModel
         init { this._rawData.Set("type", value); }
     }
 
+    public string? Reason
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("reason");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("reason", value);
+        }
+    }
+
+    public string? NextStep
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("next_step");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("next_step", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
         this.Code.Validate();
         _ = this.Message;
         this.Type.Validate();
+        _ = this.Reason;
+        _ = this.NextStep;
     }
 
     public StructuredError() { }
@@ -1265,6 +1456,8 @@ public enum Code
     XWriteAmbiguous,
     XWriteFailed,
     TooManyIds,
+    UnsupportedCursorParameter,
+    XUsernameTaken,
 }
 
 sealed class CodeConverter : JsonConverter<Code>
@@ -1451,6 +1644,8 @@ sealed class CodeConverter : JsonConverter<Code>
             "x_write_ambiguous" => Code.XWriteAmbiguous,
             "x_write_failed" => Code.XWriteFailed,
             "too_many_ids" => Code.TooManyIds,
+            "unsupported_cursor_parameter" => Code.UnsupportedCursorParameter,
+            "x_username_taken" => Code.XUsernameTaken,
             _ => (Code)(-1),
         };
     }
@@ -1635,6 +1830,8 @@ sealed class CodeConverter : JsonConverter<Code>
                 Code.XWriteAmbiguous => "x_write_ambiguous",
                 Code.XWriteFailed => "x_write_failed",
                 Code.TooManyIds => "too_many_ids",
+                Code.UnsupportedCursorParameter => "unsupported_cursor_parameter",
+                Code.XUsernameTaken => "x_username_taken",
                 _ => throw new XTwitterScraperInvalidDataException(
                     string.Format("Invalid value '{0}' in {1}", value, nameof(value))
                 ),

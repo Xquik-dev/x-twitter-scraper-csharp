@@ -222,6 +222,90 @@ public sealed record class EventDetail : JsonModel
         }
     }
 
+    /// <summary>
+    /// ID of the monitored post, present for post events.
+    /// </summary>
+    public string? PostID
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("postId");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("postId", value);
+        }
+    }
+
+    /// <summary>
+    /// Link to the monitored post, present for post events.
+    /// </summary>
+    public string? PostUrl
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("postUrl");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("postUrl", value);
+        }
+    }
+
+    /// <summary>
+    /// Permanent X user ID of the monitored post's author, present for post events.
+    /// </summary>
+    public string? AuthorID
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("authorId");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("authorId", value);
+        }
+    }
+
+    /// <summary>
+    /// Username of the monitored post's author, present for post events.
+    /// </summary>
+    public string? AuthorUsername
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("authorUsername");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("authorUsername", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -237,6 +321,10 @@ public sealed record class EventDetail : JsonModel
         _ = this.XEventID;
         _ = this.XUserID;
         _ = this.MonitorName;
+        _ = this.PostID;
+        _ = this.PostUrl;
+        _ = this.AuthorID;
+        _ = this.AuthorUsername;
     }
 
     public EventDetail() { }

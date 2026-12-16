@@ -18,6 +18,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
             Goal = "Engagement",
             Topic = "Technology",
@@ -43,6 +44,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
             Goal = "Engagement",
             Topic = "Technology",
@@ -61,6 +63,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
             Goal = "Engagement",
             Topic = "Technology",
@@ -90,6 +93,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
             Goal = "Engagement",
             Topic = "Technology",
@@ -105,6 +109,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
         };
 
@@ -121,6 +126,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
         };
 
@@ -134,6 +140,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
 
             Goal = null,
@@ -153,6 +160,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
 
             Goal = null,
@@ -169,6 +177,7 @@ public class DraftTest : TestBase
         {
             ID = "42",
             CreatedAt = DateTimeOffset.Parse("2025-01-15T12:00:00Z"),
+            UpdatedAt = DateTimeOffset.Parse("2025-01-16T09:30:00Z"),
             Text = "Draft tweet about AI trends",
             Goal = "Engagement",
             Topic = "Technology",
