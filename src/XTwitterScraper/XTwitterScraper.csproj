@@ -4,7 +4,7 @@
     <AssemblyTitle>Xquik C# SDK</AssemblyTitle>
     <AssemblyName>XTwitterScraper</AssemblyName>
     <VersionPrefix>0.7.0</VersionPrefix>
-    <Description>X (Twitter) API C# &amp; .NET SDK &amp; Twitter scraper by Xquik. Search tweets, read profiles, export followers &amp; manage webhooks. Not affiliated with X Corp.</Description>
+    <Description>C# Twitter API &amp; X API SDK for .NET, a Twitter API alternative &amp; tweet scraper. Scrape tweets, run Twitter search, export Twitter followers &amp; receive Twitter webhooks. Not affiliated with X Corp.</Description>
     <OutputType>Library</OutputType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
