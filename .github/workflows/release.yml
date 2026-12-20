@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Xquik-dev/x-twitter-scraper-csharp' && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      sdk: ${{ steps.release.outputs.sdk }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release version on main
+        id: release
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(jq -er '."."' .release-please-manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == "refs/tags/v$version" ]]
+          grep -Fq "<VersionPrefix>$version</VersionPrefix>" src/XTwitterScraper/XTwitterScraper.csproj
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          jq -er '"sdk=" + .sdk.version' global.json >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Test and pack the SDK
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          ./scripts/bootstrap
+          ./scripts/test
+          ./scripts/audit
+          ./scripts/build-package packages "$VERSION"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: packages/XTwitterScraper.${{ steps.release.outputs.version }}.nupkg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ needs.build.outputs.sdk }}
+
+      - name: Request a short-lived NuGet key
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        if: vars.NUGET_USER != ''
+        continue-on-error: ${{ secrets.NUGET_API_KEY != '' }}
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish XTwitterScraper to NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY || secrets.NUGET_API_KEY }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          : "${NUGET_API_KEY:?Set NUGET_USER for Trusted Publishing or configure NUGET_API_KEY.}"
+          dotnet nuget push "XTwitterScraper.$VERSION.nupkg" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate

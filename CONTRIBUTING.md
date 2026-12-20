@@ -155,7 +155,17 @@ Follow [SECURITY.md](SECURITY.md) for private reporting.
 
 ## Releases
 
-Maintainers release from a local machine with `bin/release-local` after the release commit reaches `main`.
+Push a matching `v<version>` tag on `main` to publish `XTwitterScraper` to NuGet.org.
+You can also run [Release](.github/workflows/release.yml) on `main` or the tag.
+
+On NuGet.org, trust `Xquik-dev/x-twitter-scraper-csharp` and workflow `release.yml`.
+Leave the environment blank.
+Set the repository variable `NUGET_USER` to the NuGet username that owns the policy.
+The repository secret `NUGET_API_KEY` provides an optional fallback.
+
+### Local releases
+
+Maintainers can still use `bin/release-local` after the release commit reaches `main`.
 
 The script refuses unless `main` is clean and matches `origin/main`.
 It reads the version from the project file and refuses when its `v*` tag already exists.
