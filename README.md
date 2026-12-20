@@ -8,7 +8,7 @@ This C# Twitter API SDK calls the Xquik REST API.
 Use this X API & Twitter API alternative to run Twitter search and scrape tweets.
 Scrape profiles, export Twitter followers & receive Twitter webhooks in .NET apps.
 Async C# methods return typed models on .NET Standard 2.0 and .NET 8.
-Run Twitter search without an X (Twitter) developer account.
+Search tweets without an X (Twitter) developer account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -81,7 +81,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 | Task | REST route | Workflow note |
 | --- | --- | --- |
-| Run an advanced Twitter search | `GET /x/tweets/search` | Use keywords or advanced Twitter search operators. |
+| Search tweets with advanced Twitter search | `GET /x/tweets/search` | Use keywords or advanced Twitter search operators. |
 | Scrape Twitter profile timelines | `GET /x/users/{id}/tweets` | Paginate bounded timeline results. |
 | Scrape & export Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | Use an extraction for complete datasets. |
