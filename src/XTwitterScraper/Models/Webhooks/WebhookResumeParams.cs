@@ -101,7 +101,7 @@ public record class WebhookResumeParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/webhooks/{0}/resume", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/webhooks/{0}/resume", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

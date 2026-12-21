@@ -167,7 +167,7 @@ public record class UserRetrieveFollowerAuditParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/users/{0}/follower-audit", this.ID)
+                + FormatPath("/x/users/{0}/follower-audit", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

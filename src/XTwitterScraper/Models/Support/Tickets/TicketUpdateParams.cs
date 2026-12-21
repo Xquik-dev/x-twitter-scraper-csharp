@@ -130,7 +130,7 @@ public record class TicketUpdateParams : ParamsBase
     public override System::Uri Url(ClientOptions options)
     {
         return new System::UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/support/tickets/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/support/tickets/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

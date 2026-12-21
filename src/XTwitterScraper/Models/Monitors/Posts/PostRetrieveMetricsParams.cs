@@ -123,7 +123,7 @@ public record class PostRetrieveMetricsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/monitors/posts/{0}/metrics", this.ID)
+                + FormatPath("/monitors/posts/{0}/metrics", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

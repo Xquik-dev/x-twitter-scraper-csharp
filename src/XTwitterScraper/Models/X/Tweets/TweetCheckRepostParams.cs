@@ -160,7 +160,7 @@ public record class TweetCheckRepostParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/tweets/{0}/retweeters/check", this.ID)
+                + FormatPath("/x/tweets/{0}/retweeters/check", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

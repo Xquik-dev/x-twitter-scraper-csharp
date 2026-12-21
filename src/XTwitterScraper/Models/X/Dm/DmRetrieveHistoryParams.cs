@@ -157,8 +157,7 @@ public record class DmRetrieveHistoryParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/dm/{0}/history", this.UserID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/dm/{0}/history", this.UserID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

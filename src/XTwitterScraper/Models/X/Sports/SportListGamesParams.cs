@@ -206,8 +206,7 @@ public record class SportListGamesParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/sports/{0}/games", this.League)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/sports/{0}/games", this.League)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

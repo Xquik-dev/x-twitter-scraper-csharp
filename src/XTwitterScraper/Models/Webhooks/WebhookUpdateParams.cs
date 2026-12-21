@@ -181,7 +181,7 @@ public record class WebhookUpdateParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/webhooks/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/webhooks/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

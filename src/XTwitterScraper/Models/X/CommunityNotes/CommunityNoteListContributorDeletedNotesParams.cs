@@ -188,7 +188,7 @@ public record class CommunityNoteListContributorDeletedNotesParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/community-notes/contributors/{0}/deleted-notes", this.Alias)
+                + FormatPath("/x/community-notes/contributors/{0}/deleted-notes", this.Alias)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

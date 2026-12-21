@@ -178,8 +178,7 @@ public record class KeywordUpdateParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/monitors/keywords/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/monitors/keywords/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

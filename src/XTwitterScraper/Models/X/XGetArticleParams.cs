@@ -144,7 +144,7 @@ public record class XGetArticleParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/articles/{0}", this.TweetID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/articles/{0}", this.TweetID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

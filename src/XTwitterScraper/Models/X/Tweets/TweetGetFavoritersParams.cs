@@ -569,7 +569,7 @@ public record class TweetGetFavoritersParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/tweets/{0}/favoriters", this.ID)
+                + FormatPath("/x/tweets/{0}/favoriters", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

@@ -609,7 +609,7 @@ public record class TweetGetRetweetersParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/tweets/{0}/retweeters", this.ID)
+                + FormatPath("/x/tweets/{0}/retweeters", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

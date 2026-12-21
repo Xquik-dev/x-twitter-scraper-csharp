@@ -143,7 +143,7 @@ public record class ListRetrieveParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/lists/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/lists/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

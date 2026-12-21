@@ -952,7 +952,7 @@ public record class TweetGetHiddenRepliesParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/tweets/{0}/hidden-replies", this.ID)
+                + FormatPath("/x/tweets/{0}/hidden-replies", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

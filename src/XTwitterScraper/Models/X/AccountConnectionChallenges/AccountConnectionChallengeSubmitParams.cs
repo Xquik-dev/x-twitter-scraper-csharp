@@ -134,7 +134,7 @@ public record class AccountConnectionChallengeSubmitParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/account-connection-challenges/{0}/submit", this.ID)
+                + FormatPath("/x/account-connection-challenges/{0}/submit", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

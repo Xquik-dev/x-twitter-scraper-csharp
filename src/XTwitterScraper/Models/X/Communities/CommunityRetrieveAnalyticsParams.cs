@@ -146,7 +146,7 @@ public record class CommunityRetrieveAnalyticsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/communities/{0}/analytics", this.ID)
+                + FormatPath("/x/communities/{0}/analytics", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

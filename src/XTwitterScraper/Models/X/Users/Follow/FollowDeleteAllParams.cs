@@ -141,7 +141,7 @@ public record class FollowDeleteAllParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/users/{0}/follow", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/users/{0}/follow", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

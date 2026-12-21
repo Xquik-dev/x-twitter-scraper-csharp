@@ -188,7 +188,7 @@ public record class UserRetrieveListMembershipsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/users/{0}/list-memberships", this.ID)
+                + FormatPath("/x/users/{0}/list-memberships", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

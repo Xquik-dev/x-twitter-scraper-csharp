@@ -160,7 +160,7 @@ public record class TweetTranslateParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/tweets/{0}/translation", this.ID)
+                + FormatPath("/x/tweets/{0}/translation", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

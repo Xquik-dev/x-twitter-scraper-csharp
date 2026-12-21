@@ -194,8 +194,7 @@ public record class AccountReauthParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/accounts/{0}/reauth", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/accounts/{0}/reauth", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

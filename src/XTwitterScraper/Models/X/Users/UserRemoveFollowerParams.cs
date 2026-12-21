@@ -142,7 +142,7 @@ public record class UserRemoveFollowerParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/users/{0}/remove-follower", this.ID)
+                + FormatPath("/x/users/{0}/remove-follower", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

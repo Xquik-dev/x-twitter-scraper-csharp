@@ -952,7 +952,7 @@ public record class MediaListParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/communities/{0}/media", this.ID)
+                + FormatPath("/x/communities/{0}/media", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

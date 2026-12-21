@@ -158,7 +158,7 @@ public record class SportRetrievePlayerPropsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/sports/{0}/games/{1}/player-props", this.League, this.ID)
+                + FormatPath("/x/sports/{0}/games/{1}/player-props", this.League, this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

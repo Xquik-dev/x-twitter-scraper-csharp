@@ -256,7 +256,7 @@ public record class ExtractionRetrieveParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/extractions/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/extractions/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

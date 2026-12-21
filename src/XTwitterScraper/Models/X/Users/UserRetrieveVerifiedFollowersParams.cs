@@ -678,7 +678,7 @@ public record class UserRetrieveVerifiedFollowersParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/users/{0}/verified-followers", this.ID)
+                + FormatPath("/x/users/{0}/verified-followers", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

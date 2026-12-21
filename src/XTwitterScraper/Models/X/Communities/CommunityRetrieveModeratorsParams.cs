@@ -545,7 +545,7 @@ public record class CommunityRetrieveModeratorsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/communities/{0}/moderators", this.ID)
+                + FormatPath("/x/communities/{0}/moderators", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

@@ -143,7 +143,7 @@ public record class XGetNewsStoryVersionsParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/news/{0}/versions", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/news/{0}/versions", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

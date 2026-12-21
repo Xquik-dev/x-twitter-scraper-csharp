@@ -951,8 +951,7 @@ public record class UserRetrieveHighlightsParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/users/{0}/highlights", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/users/{0}/highlights", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

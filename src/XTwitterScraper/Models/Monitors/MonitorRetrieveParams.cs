@@ -101,7 +101,7 @@ public record class MonitorRetrieveParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/monitors/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/monitors/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

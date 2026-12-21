@@ -152,7 +152,7 @@ public record class StyleUpdateParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/styles/{0}", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/styles/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

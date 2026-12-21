@@ -143,7 +143,7 @@ public record class SpaceRetrieveReplayParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/spaces/{0}/replay", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/spaces/{0}/replay", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),
