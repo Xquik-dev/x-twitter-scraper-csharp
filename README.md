@@ -3,12 +3,13 @@
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This C# Twitter API SDK calls the Xquik REST API.
+This C# X (Twitter) API SDK calls the Xquik X (Twitter) REST API.
 
-Use this X API & Twitter API alternative to run Twitter search and scrape tweets.
-Scrape profiles, export Twitter followers & receive Twitter webhooks in .NET apps.
+Use this X (Twitter) API alternative for Twitter search and to scrape tweets.
+Scrape profiles, export Twitter followers & receive X (Twitter) webhooks in .NET apps.
+Monitor X (Twitter) account updates & handle X (Twitter) webhook events.
 Async C# methods return typed models on .NET Standard 2.0 and .NET 8.
-Search tweets without an X (Twitter) developer account.
+Search tweets with no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -21,19 +22,21 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the Twitter API C# & .NET SDK
+## Install the X (Twitter) API C# & .NET SDK
 
 The SDK requires .NET Standard 2.0 or later.
 
-Install the latest package from [NuGet](https://www.nuget.org/packages/XTwitterScraper).
+Install the latest .NET X (Twitter) API package from [NuGet](https://www.nuget.org/packages/XTwitterScraper).
+Use this Twitter .NET client with the X (Twitter) search API.
 
 ```bash
 dotnet add package XTwitterScraper
 ```
 
-## Scrape tweets with the C# Twitter API client
+## Scrape tweets with the C# X (Twitter) API client
 
-Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
+Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
+Export that Xquik X (Twitter) API key as `X_TWITTER_SCRAPER_API_KEY`.
 
 ```bash
 export X_TWITTER_SCRAPER_API_KEY="your-api-key"
@@ -77,7 +80,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common Twitter search, scraper & X API tasks
+## Common Twitter search, scraper & X (Twitter) API tasks
 
 | Task | REST route | Workflow note |
 | --- | --- | --- |
@@ -85,10 +88,10 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 | Scrape Twitter profile timelines | `GET /x/users/{id}/tweets` | Paginate bounded timeline results. |
 | Scrape Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | Use an extraction for complete datasets. |
-| Read a home timeline | `GET /x/timeline` | Approve this private read. |
+| Read a home timeline | `GET /x/timeline` | Connect an X account first. |
 | Read lists or communities | `/x/lists/*`, `/x/communities/*` | Use the typed nested services. |
 | Export Twitter data at scale | `POST /extractions` | Poll status, then download results. |
-| Run a Twitter monitor | `POST /monitors` | Deliver Twitter webhooks with HMAC verification. |
+| Run a Twitter monitor | `POST /monitors` | Deliver signed HMAC X (Twitter) webhooks. |
 | Post a tweet or reply | `POST /x/tweets` | Confirm the account and payload. |
 
 ## Verify a release
@@ -428,24 +431,41 @@ Console.WriteLine(paginatedTweets);
 ### Do I need an X (Twitter) developer account?
 
 No. Run Twitter search and scrape tweets with only an Xquik API key.
-Private reads & account actions need a connected X (Twitter) account.
+Public reads need no connected X account.
+Writes and private reads need a connected X account.
+Private reads include bookmarks, notifications, home timeline & DM history.
+Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
-### Is this the official X API or a Twitter API alternative?
+### Is this the official X API or an X (Twitter) API alternative?
 
-Xquik is an independent [X API alternative](https://docs.xquik.com/alternatives/x-api) and Twitter scraper API.
-This C# Twitter API SDK calls the Xquik REST API, not X Corp.
+Xquik is an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api) and Twitter scraper API.
+This C# X (Twitter) API SDK calls the Xquik REST API, not X Corp.
 
-### How does X API & Twitter API pricing work?
+### How does X (Twitter) API pricing work?
 
-Xquik bills $0.00015 per delivered tweet, profile, or follower on pay-as-you-go credits.
-Read the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) for plans and rates.
+Xquik charges only for delivered, unique, filter-matching results.
+Monthly plans start from $20, with up to 20% volume discounts.
+X (Twitter) API pay-as-you-go top-ups start from a $10 minimum.
+Most reads cost 1 credit, or $0.00015 on top-ups.
+Articles cost 5 credits, and analyzed posts cost 2 credits.
+Active monitors cost 30 credits per active monitor-hour.
+X sign-in costs 10 credits.
+Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
+
+### What are the X (Twitter) API rate limits?
+
+Xquik enforces 3 standard X (Twitter) API rate limit windows per account.
+Reads allow 500 requests per second.
+Xquik changes allow 6,000 requests per 60 seconds.
+Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ## More Xquik tools
 
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin) & [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
+- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
