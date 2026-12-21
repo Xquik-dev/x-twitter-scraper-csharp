@@ -4,11 +4,13 @@
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This C# X (Twitter) API SDK calls the Xquik X (Twitter) REST API.
+It is a typed .NET client for the Xquik X (Twitter) data API.
 
 Use this X (Twitter) API alternative for Twitter search and to scrape tweets.
 Scrape profiles, export Twitter followers & receive X (Twitter) webhooks in .NET apps.
 Monitor X (Twitter) account updates & handle X (Twitter) webhook events.
 Async C# methods return typed models on .NET Standard 2.0 and .NET 8.
+Pay-as-you-go reads cost $0.00015 per result.
 Search tweets with no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -35,6 +37,7 @@ dotnet add package XTwitterScraper
 
 ## Scrape tweets with the C# X (Twitter) API client
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
 Export that Xquik X (Twitter) API key as `X_TWITTER_SCRAPER_API_KEY`.
 
@@ -62,7 +65,26 @@ var paginatedTweets = await client.X.Tweets.Search(parameters);
 Console.WriteLine(paginatedTweets);
 ```
 
-Next, read the [C# SDK guide](https://docs.xquik.com/sdks/csharp-x-api-sdk) or the [REST API reference](https://docs.xquik.com/api-reference/overview).
+Next, read the [C# SDK guide](https://docs.xquik.com/sdks/csharp-x-api-sdk), [REST API reference](https://docs.xquik.com/api-reference/overview) or [MCP guide](https://docs.xquik.com/mcp/overview).
+
+## Guest wallet & MPP accountless access
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
+Eligible public reads cost $0.00015 per result through the Bearer flow.
+Pass the key through `BearerToken`, then check wallet status or top up.
+
+```csharp
+XTwitterScraperClient guestClient = new()
+{
+    BearerToken = Environment.GetEnvironmentVariable("X_TWITTER_SCRAPER_BEARER_TOKEN"),
+};
+
+var wallet = await guestClient.GuestWallets.RetrieveStatus();
+```
+
+Keep guest keys out of source code, URLs, and logs.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+Use this .NET REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 <!-- trust:start -->
 
@@ -473,6 +495,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## Semantic versioning
 

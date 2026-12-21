@@ -1,10 +1,11 @@
 cff-version: 1.2.0
-message: Cite the Xquik Twitter API C# & .NET SDK using this metadata.
-title: Xquik Twitter API C# & .NET SDK & Scraper
+message: Cite the Xquik X (Twitter) API C# & .NET SDK using this metadata.
+title: Xquik X (Twitter) API C# & .NET SDK & Scraper
 type: software
 abstract: >-
-  C# Twitter API & X API SDK for .NET, a Twitter scraper & tweet scraper.
-  Scrape Twitter search, scrape tweets, export Twitter followers & receive Twitter webhooks.
+  X (Twitter) API C# SDK, X (Twitter) data API client & Twitter scraper for
+  .NET. Scrape Twitter search, scrape tweets, export Twitter followers &
+  receive Twitter webhooks.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -13,10 +14,12 @@ repository-code: https://github.com/Xquik-dev/x-twitter-scraper-csharp
 license: Apache-2.0
 keywords:
   - Xquik
+  - X API
+  - X (Twitter) data API
   - "Twitter API C#"
   - Twitter API .NET
   - "Twitter C#"
   - scrape tweets
-  - X API
   - ".NET SDK"
+  - Twitter automation
   - webhooks
