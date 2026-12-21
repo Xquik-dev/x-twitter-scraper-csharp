@@ -113,6 +113,40 @@ static class GeneratedModelFixture
 #endif
     }
 
+    public static HashSet<string> PathParameterNames(Type paramsType)
+    {
+        var factory = FindRawFactory(paramsType);
+        if (factory == null)
+        {
+            return new(StringComparer.OrdinalIgnoreCase);
+        }
+
+        return new(
+            factory
+                .GetParameters()
+                .Where(parameter => parameter.ParameterType == typeof(string))
+                .Select(parameter => parameter.Name!),
+            StringComparer.OrdinalIgnoreCase
+        );
+    }
+
+    public static void AssignPathParameters(ParamsBase instance, ISet<string> pathParameterNames)
+    {
+        foreach (
+            var property in instance
+                .GetType()
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(property =>
+                    property.SetMethod is { IsPublic: true }
+                    && property.PropertyType == typeof(string)
+                    && pathParameterNames.Contains(property.Name)
+                )
+        )
+        {
+            property.SetValue(instance, "value");
+        }
+    }
+
     public static Dictionary<string, JsonElement> RawEntries(object instance)
     {
         Dictionary<string, JsonElement> entries = new();

@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
@@ -77,19 +78,42 @@ public abstract record class ParamsBase
 
     private protected static string FormatPath(string template, params string?[] values)
     {
+        var encoded = new object[values.Length];
         for (var index = 0; index < values.Length; index++)
         {
-            values[index] = values[index] switch
-            {
-                null => null,
-                "" or "." or ".." => throw new XTwitterScraperInvalidDataException(
-                    "A path parameter cannot be empty, '.' or '..'."
-                ),
-                string value => Uri.EscapeDataString(value),
-            };
+            encoded[index] = FormatPathSegment(values[index]);
         }
 
-        return string.Format(template, values);
+        return string.Format(CultureInfo.InvariantCulture, template, encoded);
+    }
+
+    static string FormatPathSegment(string? value)
+    {
+        if (value is null || string.IsNullOrWhiteSpace(value))
+        {
+            throw new XTwitterScraperInvalidDataException(
+                "A path parameter cannot be null, empty, or whitespace."
+            );
+        }
+
+        if (value is "." or "..")
+        {
+            throw new XTwitterScraperInvalidDataException(
+                "A path parameter cannot be '.' or '..'."
+            );
+        }
+
+        foreach (var character in value)
+        {
+            if (char.IsControl(character))
+            {
+                throw new XTwitterScraperInvalidDataException(
+                    "A path parameter cannot contain control characters."
+                );
+            }
+        }
+
+        return Uri.EscapeDataString(value);
     }
 
     protected static void AddQueryElementToCollection(
