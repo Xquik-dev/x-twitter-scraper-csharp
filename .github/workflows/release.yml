@@ -76,16 +76,14 @@ jobs:
       - name: Request a short-lived NuGet key
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: login
-        if: vars.NUGET_USER != ''
-        continue-on-error: ${{ secrets.NUGET_API_KEY != '' }}
         with:
           user: ${{ vars.NUGET_USER }}
 
       - name: Publish XTwitterScraper to NuGet
         env:
-          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY || secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          : "${NUGET_API_KEY:?Set NUGET_USER for Trusted Publishing or configure NUGET_API_KEY.}"
+          : "${NUGET_API_KEY:?Set NUGET_USER for NuGet Trusted Publishing.}"
           dotnet nuget push "XTwitterScraper.$VERSION.nupkg" \
             --source https://api.nuget.org/v3/index.json --skip-duplicate
