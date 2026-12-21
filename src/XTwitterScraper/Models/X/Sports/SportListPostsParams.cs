@@ -223,7 +223,7 @@ public record class SportListPostsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/sports/{0}/games/{1}/posts", this.League, this.ID)
+                + FormatPath("/x/sports/{0}/games/{1}/posts", this.League, this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

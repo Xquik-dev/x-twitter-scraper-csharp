@@ -963,7 +963,7 @@ public record class UserRetrieveLikesParams : ParamsBase
     public override System::Uri Url(ClientOptions options)
     {
         return new System::UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/users/{0}/likes", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/users/{0}/likes", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

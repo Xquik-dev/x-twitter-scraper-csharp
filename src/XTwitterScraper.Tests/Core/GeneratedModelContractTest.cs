@@ -168,8 +168,10 @@ public class GeneratedModelContractTest
             GeneratedModelFixture.FindRawFactory(paramsType),
             exactMatch: false
         );
+        var arguments = GeneratedModelFixture.CreateArguments(factory.GetParameters());
+        var pathValues = arguments.OfType<string>().Count();
         var parameters = Assert.IsType<ParamsBase>(
-            factory.Invoke(null, GeneratedModelFixture.CreateArguments(factory.GetParameters())),
+            factory.Invoke(null, [.. arguments.Select(value => value is string ? "a/b" : value)]),
             exactMatch: false
         );
         ClientOptions options = new()
@@ -188,7 +190,9 @@ public class GeneratedModelContractTest
         Assert.Equal(parameters.GetHashCode(), parameters.GetHashCode());
         Assert.True(parameters.Equals(parameters));
         Assert.False(parameters.Equals(null));
-        Assert.True(parameters.Url(options).IsAbsoluteUri);
+        var uri = parameters.Url(options);
+        Assert.True(uri.IsAbsoluteUri);
+        Assert.Equal(pathValues, uri.Segments.Count(segment => segment.TrimEnd('/') == "a%2Fb"));
         parameters.AddHeadersToRequest(request, options);
         Assert.True(request.Headers.Contains("X-Stainless-Lang"));
         var bodyCanRetry = parameters.BodyCanRetry();

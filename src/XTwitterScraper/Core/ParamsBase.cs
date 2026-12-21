@@ -12,6 +12,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Web;
+using XTwitterScraper.Exceptions;
 
 namespace XTwitterScraper.Core;
 
@@ -73,6 +74,23 @@ public abstract record class ParamsBase
     }
 
     public abstract Uri Url(ClientOptions options);
+
+    private protected static string FormatPath(string template, params string?[] values)
+    {
+        for (var index = 0; index < values.Length; index++)
+        {
+            values[index] = values[index] switch
+            {
+                null => null,
+                "" or "." or ".." => throw new XTwitterScraperInvalidDataException(
+                    "A path parameter cannot be empty, '.' or '..'."
+                ),
+                string value => Uri.EscapeDataString(value),
+            };
+        }
+
+        return string.Format(template, values);
+    }
 
     protected static void AddQueryElementToCollection(
         NameValueCollection collection,

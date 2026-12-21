@@ -104,7 +104,7 @@ public record class AccountConnectionLinkRevokeParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/account-connection-links/{0}", this.ID)
+                + FormatPath("/x/account-connection-links/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

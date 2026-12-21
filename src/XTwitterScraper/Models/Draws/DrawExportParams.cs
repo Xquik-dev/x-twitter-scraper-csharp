@@ -139,7 +139,7 @@ public record class DrawExportParams : ParamsBase
     public override System::Uri Url(ClientOptions options)
     {
         return new System::UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/draws/{0}/export", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/draws/{0}/export", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

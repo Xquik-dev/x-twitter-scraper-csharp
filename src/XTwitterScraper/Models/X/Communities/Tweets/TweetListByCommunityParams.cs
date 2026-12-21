@@ -973,7 +973,7 @@ public record class TweetListByCommunityParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/communities/{0}/tweets", this.ID)
+                + FormatPath("/x/communities/{0}/tweets", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

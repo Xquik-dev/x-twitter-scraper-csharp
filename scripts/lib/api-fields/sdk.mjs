@@ -46,7 +46,7 @@ const CONSTANT = /^\s*this\.(\w+)\s*=\s*JsonSerializer\.SerializeToElement\(\s*(
 const OPERATION_HEADER = /Task<\s*HttpResponse(?:<([\s\S]+)>)?\s*>\s+\w+\s*\(/;
 const REQUEST =
   /HttpRequest<([\w:.]+)>\s+request\s*=\s*new\(\)\s*\{\s*Method\s*=\s*([\w.]+)\s*,\s*Params\s*=\s*parameters\s*,?\s*\}/;
-const URL_PATH = /TrimEnd\('\/'\)\s*\+\s*(?:string\.Format\(\s*)?"([^"]*)"/;
+const URL_PATH = /TrimEnd\('\/'\)\s*\+\s*(?:FormatPath\(\s*)?"([^"]*)"/;
 const BASE_URL = /Production\s*=\s*"([^"]+)"/;
 const UNION_VARIANT = /^public\s+\w+\(\s*([\s\S]+?)\s+value\s*,\s*JsonElement\?\s+element\s*=\s*null\s*\)$/;
 const SERVICES = `${SOURCE}/Services/`;

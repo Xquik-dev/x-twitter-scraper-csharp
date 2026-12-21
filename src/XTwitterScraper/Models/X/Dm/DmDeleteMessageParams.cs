@@ -127,7 +127,7 @@ public record class DmDeleteMessageParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/dm/{0}/messages/{1}", this.UserID, this.MessageID)
+                + FormatPath("/x/dm/{0}/messages/{1}", this.UserID, this.MessageID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

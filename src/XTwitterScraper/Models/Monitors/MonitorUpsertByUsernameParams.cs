@@ -159,7 +159,7 @@ public record class MonitorUpsertByUsernameParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/monitors/username/{0}", this.Username)
+                + FormatPath("/monitors/username/{0}", this.Username)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

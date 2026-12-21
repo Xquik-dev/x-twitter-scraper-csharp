@@ -144,7 +144,7 @@ public record class WebhookListDeliveriesParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/webhooks/{0}/deliveries", this.ID)
+                + FormatPath("/webhooks/{0}/deliveries", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

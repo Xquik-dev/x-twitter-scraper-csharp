@@ -133,8 +133,7 @@ public record class TweetUnbookmarkParams : ParamsBase
     public override Uri Url(ClientOptions options)
     {
         return new UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/tweets/{0}/bookmark", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/tweets/{0}/bookmark", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

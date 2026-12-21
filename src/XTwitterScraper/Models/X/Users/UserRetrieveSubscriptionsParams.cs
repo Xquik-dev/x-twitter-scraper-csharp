@@ -566,7 +566,7 @@ public record class UserRetrieveSubscriptionsParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/users/{0}/subscriptions", this.ID)
+                + FormatPath("/x/users/{0}/subscriptions", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

@@ -102,7 +102,7 @@ public record class AttachmentDownloadParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/support/attachments/{0}", this.ID)
+                + FormatPath("/support/attachments/{0}", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

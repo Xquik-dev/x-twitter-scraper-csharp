@@ -146,7 +146,7 @@ public record class CommunityNoteRetrieveContributorParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/x/community-notes/contributors/{0}", this.Alias)
+                + FormatPath("/x/community-notes/contributors/{0}", this.Alias)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

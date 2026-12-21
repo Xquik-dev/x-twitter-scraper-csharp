@@ -1022,7 +1022,7 @@ public record class UserRetrieveMediaParams : ParamsBase
     public override System::Uri Url(ClientOptions options)
     {
         return new System::UriBuilder(
-            options.BaseUrl.ToString().TrimEnd('/') + string.Format("/x/users/{0}/media", this.ID)
+            options.BaseUrl.ToString().TrimEnd('/') + FormatPath("/x/users/{0}/media", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),

@@ -171,7 +171,7 @@ public record class TicketReplyParams : ParamsBase
     {
         return new UriBuilder(
             options.BaseUrl.ToString().TrimEnd('/')
-                + string.Format("/support/tickets/{0}/messages", this.ID)
+                + FormatPath("/support/tickets/{0}/messages", this.ID)
         )
         {
             Query = this.QueryString(options, SecurityOptions.All()),
