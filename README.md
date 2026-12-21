@@ -83,7 +83,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 | --- | --- | --- |
 | Search tweets with advanced Twitter search | `GET /x/tweets/search` | Use keywords or advanced Twitter search operators. |
 | Scrape Twitter profile timelines | `GET /x/users/{id}/tweets` | Paginate bounded timeline results. |
-| Scrape & export Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
+| Scrape Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | Use an extraction for complete datasets. |
 | Read a home timeline | `GET /x/timeline` | Approve this private read. |
 | Read lists or communities | `/x/lists/*`, `/x/communities/*` | Use the typed nested services. |
