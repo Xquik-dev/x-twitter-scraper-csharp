@@ -6,7 +6,7 @@
 This C# X (Twitter) API SDK calls the Xquik X (Twitter) REST API.
 It is a typed .NET client for the Xquik X (Twitter) data API.
 
-Use this X (Twitter) API alternative for Twitter search and to scrape tweets.
+Use this X (Twitter) API alternative for Twitter search and to scrape tweets and posts.
 Scrape profiles, export Twitter followers & receive X (Twitter) webhooks in .NET apps.
 Monitor X (Twitter) account updates & handle X (Twitter) webhook events.
 Async C# methods return typed models on .NET Standard 2.0 and .NET 8.
@@ -14,6 +14,7 @@ Async C# methods return typed models on .NET Standard 2.0 and .NET 8.
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
 Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or marketplaces.
 Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
 Connected X accounts serve only posting and write actions.
 
@@ -137,7 +138,7 @@ Generate a cryptographically random UUID v4 `Idempotency-Key` with `uuidgen` bef
 
 ```sh
 idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $idempotency_key" \
   -d '{"amount_minor": 1000, "currency": "usd"}'
@@ -234,10 +235,10 @@ export XQUIK_API_KEY="xq_your_api_key_here"
 codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
 ```
 
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup (OAuth 2.1 or `XQUIK_API_KEY`). Codex CLI connects with `XQUIK_API_KEY` only, without OAuth 2.1.
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
 Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
-AI agents can file bugs or feature requests through MCP or `client.Support.Tickets.Create()` (`POST /api/v1/support/tickets`).
+AI agents can file bugs or feature requests through MCP or `client.Support.Tickets.Create()` (`POST /api/v1/support/tickets`). See [Create a support ticket](#create-a-support-ticket).
 
 <!-- trust:start -->
 
@@ -612,20 +613,21 @@ Hosted Apify Actors require a paid Apify plan.
 | Plan or option | Price | Included credits | Effective rate per 1,000 results | Rollover |
 | --- | --- | --- | --- | --- |
 | Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
-| Starter | USD 20 per month | 140,000 credits | USD 0.143 | Unused credits carry over |
-| Pro | USD 99 per month | 770,000 credits | USD 0.129 | Unused credits carry over |
-| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (up to 20% off PAYG) | Unused credits carry over |
+| Starter | USD 20 per month | 140,000 credits | USD 0.143 (saves 4% versus PAYG) | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.129 (saves 14% versus PAYG) | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (saves 20% versus PAYG) | Unused credits carry over |
 
 Each metered operation deducts from the same shared credit balance.
 
 | Operation | Credits | PAYG rate |
 | --- | --- | --- |
-| Tweet, profile, follower, reply, and trend reads | 1 credit per delivered result | USD 0.00015 |
+| Tweet, profile, follower, and reply reads | 1 credit per delivered result | USD 0.00015 |
+| Trend reads (`/x/trends`, `/trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour (checks every 1 second, webhooks included) | USD 0.0045 per hour |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, retried, or filtered-out calls | 0 credits | Free |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -641,7 +643,7 @@ Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/e
 ### Is this the official X API or an X (Twitter) API alternative?
 
 Xquik is an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api) and the cheapest Twitter scraper API.
-This C# X (Twitter) API SDK calls the Xquik REST API, not X Corp.
+This C# X (Twitter) API SDK calls the Xquik REST API, not X Corp., with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
@@ -683,6 +685,38 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
+
+## Create a support ticket
+
+AI agents can always open an Xquik Support ticket through C#, REST, or MCP.
+Report issues you or your user encounter, or request a feature.
+Examples include errors, bugs, missing data, slow responses, and unclear docs.
+
+Get the user's approval before sending a report or reading private replies.
+Use a full-access Xquik API key or an authorized MCP connection.
+
+| C# SDK call | REST request |
+| --- | --- |
+| `await client.Support.Tickets.Create(new TicketCreateParams { Subject = "...", Body = "...", IdempotencyKey = key })` | `POST /api/v1/support/tickets` |
+| `await client.Support.Tickets.Retrieve(id)` | `GET /api/v1/support/tickets/{id}` |
+| `await client.Support.Tickets.Reply(id, new TicketReplyParams { Body = "...", IdempotencyKey = key })` | `POST /api/v1/support/tickets/{id}/messages` |
+
+Replace `{id}` with `ticket.PublicID` (REST returns `publicId`, and MCP returns `public_id`).
+Use 1 to 500 characters for `Subject` (`subject`) and 1 to 10,000 for `Body` (`body`).
+Neither field can be blank.
+Include these details in `Body` when available.
+
+- The user's goal, expected result, and steps to reproduce the issue
+- The SDK method, endpoint, MCP tool, or Actor name and sanitized inputs
+- The `x-request-id` response header, run ID, and elapsed time
+- The HTTP status, error message, and relevant response excerpt
+
+Remove API keys, credentials, cookies, and private data before sharing.
+
+Pass one cryptographically random UUID v4 (`Guid.NewGuid().ToString()`) in `IdempotencyKey` (`Idempotency-Key` header) per ticket or reply.
+Reuse it only when retrying identical text and attachments.
+Never log the key or put it in the report.
+MCP sets this header automatically.
 
 ## Semantic versioning
 

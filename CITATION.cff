@@ -6,7 +6,8 @@ abstract: >-
   Cheapest C# Twitter API, X API SDK, X (Twitter) API C# SDK, X (Twitter) data
   API client, Twitter scraper & tweet scraper for .NET from USD 0.00015 per
   result. Replace Tweetinvi or TwitterAPI.io to scrape Twitter search, scrape
-  tweets, export Twitter followers & receive Twitter webhooks.
+  tweets and posts, export Twitter followers & receive Twitter webhooks. Not
+  affiliated with X Corp.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -23,6 +24,7 @@ keywords:
   - TwitterAPI.io alternative
   - Tweetinvi alternative
   - scrape tweets
+  - export Twitter followers
   - ".NET SDK"
   - Twitter MCP
   - Guest Wallets
