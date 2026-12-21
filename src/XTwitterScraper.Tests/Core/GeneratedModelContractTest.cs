@@ -7,6 +7,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using XTwitterScraper.Core;
+using XTwitterScraper.Exceptions;
 
 namespace XTwitterScraper.Tests.Core;
 
@@ -107,12 +108,14 @@ public class GeneratedModelContractTest
         using var optionsHttpClient = options.HttpClient;
 
         var built = GeneratedModelFixture.RawEntries(Activator.CreateInstance(paramsType)!);
+        var pathParameters = GeneratedModelFixture.PathParameterNames(paramsType);
         foreach (var property in GeneratedModelFixture.NullableProperties(paramsType))
         {
             var parameters = Assert.IsType<ParamsBase>(
                 Activator.CreateInstance(paramsType),
                 exactMatch: false
             );
+            GeneratedModelFixture.AssignPathParameters(parameters, pathParameters);
             property.SetValue(parameters, null);
 
             Assert.Null(property.GetValue(parameters));
@@ -120,7 +123,14 @@ public class GeneratedModelContractTest
                 built,
                 GeneratedModelFixture.RawEntries(parameters)
             );
-            Assert.True(parameters.Url(options).IsAbsoluteUri);
+            if (pathParameters.Contains(property.Name))
+            {
+                Assert.Throws<XTwitterScraperInvalidDataException>(() => parameters.Url(options));
+            }
+            else
+            {
+                Assert.True(parameters.Url(options).IsAbsoluteUri);
+            }
         }
     }
 
@@ -193,6 +203,31 @@ public class GeneratedModelContractTest
         var uri = parameters.Url(options);
         Assert.True(uri.IsAbsoluteUri);
         Assert.Equal(pathValues, uri.Segments.Count(segment => segment.TrimEnd('/') == "a%2Fb"));
+        if (pathValues > 0)
+        {
+            string?[] invalidPathValues = [null, "", "   ", ".", "..", "a\0b", "a\r\nb"];
+            for (var stringIndex = 0; stringIndex < arguments.Length; stringIndex++)
+            {
+                if (arguments[stringIndex] is not string)
+                {
+                    continue;
+                }
+
+                foreach (var invalidValue in invalidPathValues)
+                {
+                    var invalidArguments = new object?[arguments.Length];
+                    Array.Copy(arguments, invalidArguments, arguments.Length);
+                    invalidArguments[stringIndex] = invalidValue;
+                    var invalidParameters = Assert.IsType<ParamsBase>(
+                        factory.Invoke(null, invalidArguments),
+                        exactMatch: false
+                    );
+                    Assert.Throws<XTwitterScraperInvalidDataException>(() =>
+                        invalidParameters.Url(options)
+                    );
+                }
+            }
+        }
         parameters.AddHeadersToRequest(request, options);
         Assert.True(request.Headers.Contains("X-Stainless-Lang"));
         var bodyCanRetry = parameters.BodyCanRetry();
