@@ -161,7 +161,7 @@ You can also run [Release](.github/workflows/release.yml) on the tag.
 On NuGet.org, trust `Xquik-dev/x-twitter-scraper-csharp` and workflow `release.yml`.
 Set the environment to `nuget`.
 Set the repository variable `NUGET_USER` to the NuGet username that owns the policy.
-The repository secret `NUGET_API_KEY` provides an optional fallback.
+The `publish` job uses pure NuGet OIDC trusted publishing with `id-token: write` and no stored `NUGET_API_KEY` secret.
 
 ### Local releases
 
