@@ -152,13 +152,14 @@ using XTwitterScraper;
 using XTwitterScraper.Models.GuestWallets;
 using XTwitterScraper.Models.X.Tweets;
 
+var createIdempotencyKey = Guid.NewGuid().ToString();
 XTwitterScraperClient anonClient = new() { ApiKey = null };
 var checkout = await anonClient.GuestWallets.Create(new GuestWalletCreateParams
 {
     AmountMinor = 1000,
-    IdempotencyKey = Guid.NewGuid().ToString(),
+    IdempotencyKey = createIdempotencyKey,
 });
-// Store checkout.ApiKey and the Idempotency-Key as secrets.
+// Store checkout.ApiKey and createIdempotencyKey as secrets.
 // Share only checkout.CheckoutUrl with the user.
 Console.WriteLine(checkout.CheckoutUrl);
 
@@ -213,7 +214,7 @@ Follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USD
 Use this .NET REST SDK in application code, and connect AI agents to the remote X (Twitter) MCP server at `https://xquik.com/mcp` over Streamable HTTP.
 Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
 
-Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Codex.
+For Claude Code, add this configuration to `.mcp.json`.
 
 ```json
 {
@@ -226,8 +227,16 @@ Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Code
 }
 ```
 
-Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, or authenticate with `XQUIK_API_KEY`.
-Read the [MCP guide](https://docs.xquik.com/mcp/overview), read-only docs search at `https://docs.xquik.com/mcp`, [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt).
+For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
+
+```sh
+export XQUIK_API_KEY="xq_your_api_key_here"
+codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
+```
+
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
+Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
 AI agents can file bugs or feature requests through MCP or `client.Support.Tickets.Create()` (`POST /api/v1/support/tickets`).
 
 <!-- trust:start -->

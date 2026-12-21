@@ -4,7 +4,7 @@
     <AssemblyTitle>Xquik C# SDK</AssemblyTitle>
     <AssemblyName>XTwitterScraper</AssemblyName>
     <VersionPrefix>0.7.0</VersionPrefix>
-    <Description>Cheapest X (Twitter) API C# SDK, X (Twitter) data API &amp; Twitter scraper for .NET by Xquik from USD 0.00015 per result. Replace Tweetinvi or TwitterAPI.io to scrape Twitter search, scrape tweets, export Twitter followers &amp; receive Twitter webhooks. Not affiliated with X Corp.</Description>
+    <Description>Cheapest C# Twitter API, X API SDK, X (Twitter) API C# SDK, X (Twitter) data API, Twitter scraper &amp; tweet scraper for .NET by Xquik from USD 0.00015 per result. Replace Tweetinvi or TwitterAPI.io to scrape Twitter search, scrape tweets, export Twitter followers &amp; receive Twitter webhooks. Not affiliated with X Corp.</Description>
     <OutputType>Library</OutputType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
