@@ -94,6 +94,21 @@ public interface IWebhookService
     );
 
     /// <summary>
+    /// Queue past webhook events for delivery again
+    /// </summary>
+    Task<WebhookReplayResponse> Replay(
+        WebhookReplayParams parameters,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <inheritdoc cref="Replay(WebhookReplayParams, CancellationToken)"/>
+    Task<WebhookReplayResponse> Replay(
+        string id,
+        WebhookReplayParams parameters,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Test and resume webhook endpoint
     /// </summary>
     Task<WebhookResumeResponse> Resume(
@@ -208,6 +223,22 @@ public interface IWebhookServiceWithRawResponse
     Task<HttpResponse<WebhookListDeliveriesResponse>> ListDeliveries(
         string id,
         WebhookListDeliveriesParams? parameters = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Returns a raw HTTP response for <c>post /webhooks/{id}/replay</c>, but is otherwise the
+    /// same as <see cref="IWebhookService.Replay(WebhookReplayParams, CancellationToken)"/>.
+    /// </summary>
+    Task<HttpResponse<WebhookReplayResponse>> Replay(
+        WebhookReplayParams parameters,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <inheritdoc cref="Replay(WebhookReplayParams, CancellationToken)"/>
+    Task<HttpResponse<WebhookReplayResponse>> Replay(
+        string id,
+        WebhookReplayParams parameters,
         CancellationToken cancellationToken = default
     );
 
