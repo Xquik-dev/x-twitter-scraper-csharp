@@ -194,6 +194,27 @@ public record class TweetListTopParams : ParamsBase
         }
     }
 
+    /// <summary>
+    /// Milliseconds your client waits for this answer. Reads target that budget minus 2 s, or their usual cap if earlier. Returns current posts plus next_cursor when X has more. Budgets under 3000 answer right away, busy when empty. Values over 82000 cap at 82000.
+    /// </summary>
+    public long? PageBudgetMs
+    {
+        get
+        {
+            this._rawHeaderData.Freeze();
+            return this._rawHeaderData.GetNullableStruct<long>("X-Xquik-Page-Budget-Ms");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawHeaderData.Set("X-Xquik-Page-Budget-Ms", value);
+        }
+    }
+
     public TweetListTopParams() { }
 
 #pragma warning disable CS8618
