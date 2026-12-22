@@ -1,33 +1,30 @@
 # Changelog
 
-## Unreleased
-
-- Path parameters now percent-encode reserved characters with `Uri.EscapeDataString` so each value stays in one URL segment.
-- Path parameters now throw `XTwitterScraperInvalidDataException` when a value is null, empty, whitespace, `.`, `..`, or contains control characters.
-- `ExtractionRetrieveParams.Limit` XML documentation now states that a result page holds up to 10,000 results instead of 1,000.
-- Listed drafts now include `UpdatedAt`. Set it when you construct a `Draft`.
-- `EventDetail` exposes the monitored post ID, URL, author ID and username. Keyword monitors accept the 10 keyword event types. Account monitors keep their full event list.
-- Email challenges expose `ChallengeID`. Failed connection attempts can include `RetryAfterMs`.
-- Errors identify invalid parameters, field suggestions, missing permissions and skipped post entries. Structured errors include `Reason` and `NextStep`.
-- Updated `System.Text.Json` to 10.0.16.
-- `UserProfile` carries `WorkExperience`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `Title`, `CompanyName`, `EmploymentType`, `Location`, `Description`, start and end month and year, the `CompanyImage` and the linked `CompanyUser` account. A current role has no `EndMonth` or `EndYear`. A Community's `Creator` and members and a post's `TweetAuthor` carry it too.
-- Every page read's response carries `NextStep`, which says how to get the next page. A last page leaves it out, so it reads `null`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
-- `Error` carries `NextStep`, which says what to do next, and `LegacyErrorCode` and `Code` know `InvalidLanguage`, `InvalidLeague`, `InvalidGameID`, `UnsupportedLeague` and `GameNotFound`.
-
-## 0.7.0 (2026-11-24)
+## 0.7.0 (2026-12-22)
 
 [Full changelog from v0.6.2 to v0.7.0](https://github.com/Xquik-dev/x-twitter-scraper-csharp/compare/v0.6.2...v0.7.0)
 
 ### Breaking Changes
 
+* `ComposeCreateResponse.NextStep` is now `string?` instead of `string` because the five writing steps return no next step. Callers that treat nullable reference warnings as errors must handle `null`.
 * `FootballScheduleGame.Rankings` is required, as the API marks it, so code that builds a `FootballScheduleGame` with an initializer must now set it.
+* Listed drafts now include required `UpdatedAt`. Set `UpdatedAt` when you construct a `Draft` with an initializer.
 
 ### Features
 
+* `Webhooks.Replay` queues past events of an active signed HTTPS webhook within the last 30 days. Pass `WebhookReplayParams` with `From`, `To`, `Status` (`WebhookReplayStatus`), and optional `EventTypes`, and read `Queued` from `WebhookReplayResponse`.
+* `Compose.Create` adds the `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks` writing steps, plus `Generate` and `CandidateCount` on `compose` and `refine`. `ComposeCreateResponse` adds `ComposeWritingResult`, `ComposeGenerationResult`, and 5-variant `Match` and `Switch` overloads while keeping the 3-parameter `Match` and `Switch` overloads for existing callers.
+* `PaginatedTweets` adds `FailedIDs` (`failed_ids`, requested posts that failed to load, free to retry) and `UnprocessedIDs` (`unprocessed_ids`, requested posts skipped because credits ran out, free to retry after you add credits).
+* `TweetListTopParams` adds `PageBudgetMs` (`X-Xquik-Page-Budget-Ms`) to limit the time for one top-tweets page.
+* `EventDetail` exposes the monitored post ID, URL, author ID and username. Keyword monitors accept the 10 keyword event types. Account monitors keep their full event list.
+* Email challenges expose `ChallengeID`. Failed connection attempts can include `RetryAfterMs`.
+* Errors identify invalid parameters, field suggestions, missing permissions and skipped post entries. Structured errors include `Reason` and `NextStep`.
+* `UserProfile` carries `WorkExperience`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `Title`, `CompanyName`, `EmploymentType`, `Location`, `Description`, start and end month and year, the `CompanyImage` and the linked `CompanyUser` account. A current role has no `EndMonth` or `EndYear`. A Community's `Creator` and members and a post's `TweetAuthor` carry it too.
+* Every page read's response carries `NextStep`, which says how to get the next page. A last page leaves it out, so it reads `null`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
+* `Error` carries `NextStep`, which says what to do next, and `LegacyErrorCode` and `Code` know `InvalidLanguage`, `InvalidLeague`, `InvalidGameID`, `UnsupportedLeague` and `GameNotFound`.
 * `ClientOptions.DefaultTimeout` is now 80 seconds, up from 1 minute, since some API reads take longer than a minute to answer. A `Timeout` you set works as before.
 * A post carries `CommunityUnavailable` when X shows no Community for it, and embedded posts carry it too. Its `Reason` is X's reason, as X writes it.
 * Each `FootballScheduleGame` from `X.Sports.ListGames` carries `Rankings`, the teams X ranks in its college football poll with their `Rank`. It is empty when X ranks neither team, and for the NFL.
-
 * `X.Users.RetrieveBatch` returns `NotFoundIDs` and `SuspendedIDs`, and `X.Users.RetrieveBatchTweets` returns those and `ProtectedIDs`. They split the unavailable IDs by X's answer. `NotFoundIDs` holds accounts that were deactivated or deleted, `SuspendedIDs` the accounts X suspended, and `ProtectedIDs` the users whose posts only approved followers see. Each reads null on an answer from before the split.
 * `X.AccountConnectionLinks.List` pages through your connect links, newest first, as `AccountConnectionLinkListResponse`. Pass `NextCursor` back as `Cursor` while `HasMore` is true.
 * `XAccountConnectionLink` and `AccountConnectionLinkCreateResponse` carry `ApiKeyID`, the API key that made the link, or null when a dashboard session made it. With `List`, it finds the links a leaked key made, so you can revoke them.
@@ -56,10 +53,14 @@
 
 ### Bug Fixes
 
+* `GuestWalletRetrieveStatusParams` and `GuestWalletTopupParams` now send `BearerToken` (`OAuthBearer`) in addition to `ApiKey` so guest keys work through `Authorization: Bearer`.
+* Path parameters now percent-encode reserved characters with `Uri.EscapeDataString` so each value stays in one URL segment.
+* Path parameters now throw `XTwitterScraperInvalidDataException` when a value is null, empty, whitespace, `.`, `..`, or contains control characters.
 * Response validation accepts the compose score result. `TotalChecks` is 1 and each engagement `Multiplier` is `Source default. Production value can vary.`, as the API returns them.
 
 ### Documentation
 
+* `ExtractionRetrieveParams.Limit` XML documentation now states that a result page holds up to 10,000 results instead of 1,000.
 * The README title is now "X API & Twitter API C# SDK by Xquik".
 * The README says near the top what Xquik is, how it bills and that it is not affiliated with X Corp.
 * The NuGet description and tags lead with X API & Twitter API, and the package has the Xquik icon.
@@ -67,7 +68,7 @@
 
 ### Dependencies
 
-* System.Text.Json moves from 10.0.11 to 10.0.12.
+* System.Text.Json moves from 10.0.11 to 10.0.16.
 * On .NET Standard 2.0, System.Collections.Immutable moves from 10.0.11 to 10.0.12.
 
 ## 0.6.2 (2026-08-21)
