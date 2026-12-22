@@ -80,7 +80,7 @@ Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique
 Empty searches, retries, failed calls, and filtered-out rows cost 0 credits.
 
 `client.X.Tweets.Search` accepts `Limit`, while timeline, follower, following, and reply reads such as `client.X.Users.RetrieveTweets`, `client.X.Users.RetrieveFollowers`, `client.X.Users.RetrieveFollowing`, and `client.X.Tweets.GetReplies` accept `PageSize`.
-`TweetSearchParams`, `UserRetrieveTweetsParams`, and `TweetGetRepliesParams` do not define a `Fields` property. Pass extra query parameters through `rawQueryData` when needed.
+`TweetSearchParams`, `UserRetrieveTweetsParams`, and `TweetGetRepliesParams` define `Fields` and `Omit` to keep or drop returned fields from 0.7.0.
 
 | Discontinued TwitterAPI.io route | Xquik C# SDK call | REST route |
 | --- | --- | --- |
