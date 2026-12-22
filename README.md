@@ -79,15 +79,23 @@ Migrate TwitterAPI.io or Tweetinvi .NET workloads to this typed C# X (Twitter) A
 Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
 Empty searches, retries, failed calls, and filtered-out rows cost 0 credits.
 
-`client.X.Tweets.Search` accepts `Limit`, while timeline and follower reads such as `client.X.Users.RetrieveTweets` and `client.X.Users.RetrieveFollowers` accept `PageSize`.
+`client.X.Tweets.Search` accepts `Limit`, while timeline, follower, following, and reply reads such as `client.X.Users.RetrieveTweets`, `client.X.Users.RetrieveFollowers`, `client.X.Users.RetrieveFollowing`, and `client.X.Tweets.GetReplies` accept `PageSize`.
+`TweetSearchParams`, `UserRetrieveTweetsParams`, and `TweetGetRepliesParams` do not define a `Fields` property. Pass extra query parameters through `rawQueryData` when needed.
 
 | Discontinued TwitterAPI.io route | Xquik C# SDK call | REST route |
 | --- | --- | --- |
 | `GET /twitter/tweet/advanced_search` | `await client.X.Tweets.Search(new TweetSearchParams { Q = q, Limit = 20 })` | `GET /x/tweets/search` |
+| `GET /twitter/tweets` | `await client.X.Tweets.Retrieve(tweetId)` | `GET /x/tweets/{id}` |
+| `GET /twitter/tweet/replies` | `await client.X.Tweets.GetReplies(tweetId, new TweetGetRepliesParams { PageSize = 20 })` | `GET /x/tweets/{id}/replies` |
 | `GET /twitter/user/info` | `await client.X.Users.Retrieve(username)` | `GET /x/users/{id}` |
 | `GET /twitter/user/last_tweets` | `await client.X.Users.RetrieveTweets(username, new UserRetrieveTweetsParams { PageSize = 20 })` | `GET /x/users/{id}/tweets` |
 | `GET /twitter/user/followers` | `await client.X.Users.RetrieveFollowers(username, new UserRetrieveFollowersParams { PageSize = 50 })` | `GET /x/users/{id}/followers` |
-| `POST /twitter/create_tweet_v2` | `await client.X.Tweets.Create(new TweetCreateParams { Account = account, Text = text, IdempotencyKey = Guid.NewGuid().ToString() })` | `POST /x/tweets` |
+| `GET /twitter/user/followings` | `await client.X.Users.RetrieveFollowing(username, new UserRetrieveFollowingParams { PageSize = 50 })` | `GET /x/users/{id}/following` |
+| `GET /twitter/trends` | `await client.X.GetTrends()` | `GET /x/trends` |
+| `POST /twitter/create_tweet_v2` | `await client.X.Tweets.Create(new TweetCreateParams { Account = account, Text = text, IdempotencyKey = idempotencyKey })` | `POST /x/tweets` |
+
+Write actions require a connected X account and a dynamic UUID v4 `Idempotency-Key` (`Guid.NewGuid().ToString()`) per write, reused only on identical retries.
+For `ApiEnum` properties such as `action.Status`, call `action.Status.Raw()` to get the plain string value for JSON serialization, because default `System.Text.Json.JsonSerializer.Serialize(action.Status)` without the SDK converter serializes the wrapper as `{}`.
 
 ```csharp
 using System;
@@ -102,7 +110,7 @@ var searchPage = await client.X.Tweets.Search(new TweetSearchParams
     Limit = 20,
 });
 
-// Read timelines and followers using PageSize.
+// Read timelines, followers, following, and replies using PageSize.
 var timeline = await client.X.Users.RetrieveTweets(
     "NASA",
     new UserRetrieveTweetsParams { PageSize = 20 }
@@ -111,17 +119,30 @@ var followers = await client.X.Users.RetrieveFollowers(
     "NASA",
     new UserRetrieveFollowersParams { PageSize = 50 }
 );
+var following = await client.X.Users.RetrieveFollowing(
+    "NASA",
+    new UserRetrieveFollowingParams { PageSize = 50 }
+);
+var replies = await client.X.Tweets.GetReplies(
+    "1875234567890123456",
+    new TweetGetRepliesParams { PageSize = 20 }
+);
 
-// Write actions require a connected X account and a unique UUID v4 Idempotency-Key.
-await client.X.Tweets.Create(new TweetCreateParams
+// Write actions require a connected X account and a dynamic UUID v4 Idempotency-Key,
+// reused only on identical retries.
+var writeKey = Guid.NewGuid().ToString();
+var action = await client.X.Tweets.Create(new TweetCreateParams
 {
     Account = "@your_connected_account",
     Text = "Hello from Xquik.",
-    IdempotencyKey = Guid.NewGuid().ToString(),
+    IdempotencyKey = writeKey,
 });
 Console.WriteLine(searchPage);
 Console.WriteLine(timeline);
 Console.WriteLine(followers);
+Console.WriteLine(following);
+Console.WriteLine(replies);
+Console.WriteLine(action.Status.Raw());
 ```
 
 Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) or the [official X API migration guide](https://docs.xquik.com/alternatives/x-api).
@@ -214,8 +235,9 @@ Follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USD
 
 Use this .NET REST SDK in application code, and connect AI agents to the remote X (Twitter) MCP server at `https://xquik.com/mcp` over Streamable HTTP.
 Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
+X documents a hosted MCP server at `https://api.x.com/mcp`, while `https://xquik.com/mcp` connects agents to the Xquik X (Twitter) API.
 
-For Claude Code, add this configuration to `.mcp.json`.
+For Claude Code, add this configuration to `.mcp.json`, then run `claude mcp login xquik` or `/mcp` inside Claude Code to sign in with OAuth 2.1.
 
 ```json
 {
@@ -229,16 +251,18 @@ For Claude Code, add this configuration to `.mcp.json`.
 ```
 
 For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
+Codex CLI connects with `XQUIK_API_KEY` only, without OAuth 2.1.
 
 ```sh
 export XQUIK_API_KEY="xq_your_api_key_here"
 codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
 ```
 
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup (OAuth 2.1 or `XQUIK_API_KEY`). Codex CLI connects with `XQUIK_API_KEY` only, without OAuth 2.1.
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup (OAuth 2.1 or `XQUIK_API_KEY`).
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
 Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
-AI agents can file bugs or feature requests through MCP or `client.Support.Tickets.Create()` (`POST /api/v1/support/tickets`). See [Create a support ticket](#create-a-support-ticket).
+AI agents can file bugs or feature requests through MCP or `client.Support.Tickets.Create()` (`POST /api/v1/support/tickets`).
+See [Create a support ticket](#create-a-support-ticket).
 
 <!-- trust:start -->
 
@@ -319,7 +343,7 @@ var account = await client
             Timeout = TimeSpan.FromSeconds(42),
         }
     )
-    .Account.Retrieve(parameters);
+    .Account.Retrieve();
 
 Console.WriteLine(account);
 ```
@@ -449,7 +473,7 @@ var account = await client
     .WithOptions(options =>
         options with { MaxRetries = 3 }
     )
-    .Account.Retrieve(parameters);
+    .Account.Retrieve();
 
 Console.WriteLine(account);
 ```
@@ -476,7 +500,7 @@ var account = await client
     .WithOptions(options =>
         options with { Timeout = TimeSpan.FromSeconds(42) }
     )
-    .Account.Retrieve(parameters);
+    .Account.Retrieve();
 
 Console.WriteLine(account);
 ```
@@ -612,24 +636,25 @@ Hosted Apify Actors require a paid Apify plan.
 
 | Plan or option | Price | Included credits | Effective rate per 1,000 results | Rollover |
 | --- | --- | --- | --- | --- |
-| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
-| Starter | USD 20 per month | 140,000 credits | USD 0.143 (saves 4% versus PAYG) | Unused credits carry over |
-| Pro | USD 99 per month | 770,000 credits | USD 0.129 (saves 14% versus PAYG) | Unused credits carry over |
-| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (saves 20% versus PAYG) | Unused credits carry over |
+| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per result) | Credits never expire |
+| Starter | USD 20 per month | 140,000 credits | USD 0.143 (USD 0.000143 per result, saves 4% versus PAYG) | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.129 (USD 0.000129 per result, saves 14% versus PAYG) | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (USD 0.000119 per result, saves 20% versus PAYG) | Unused credits carry over |
 
 Each metered operation deducts from the same shared credit balance.
 
 | Operation | Credits | PAYG rate |
 | --- | --- | --- |
-| Tweet, profile, follower, and reply reads | 1 credit per delivered result | USD 0.00015 |
-| Trend reads (`/x/trends`, `/trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
+| Tweet, post, profile, follower, and reply reads | 1 credit per delivered result | USD 0.00015 |
+| Live trend reads (`GET /x/trends`, `GET /trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
-| Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, webhooks included) | USD 0.0045 per hour |
-| Empty, failed, retried, or filtered-out calls | 0 credits | Free |
+| Posts, tweets, and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for post monitors, webhooks included) | USD 0.0045 per hour |
+| Empty, failed, retried, or filtered-out calls | 0 credits | USD 0 |
 
+On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
 
 ## Questions
@@ -649,11 +674,13 @@ This C# X (Twitter) API SDK calls the Xquik REST API, not X Corp., with pay-per-
 
 Xquik is the cheapest X (Twitter) API option and charges only for delivered, unique, filter-matching results.
 X (Twitter) API pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result (USD 0.15 per 1,000).
-Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1,670,000 credits).
-Business saves up to 20% over PAYG, and unused monthly credits carry over.
-Posts and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour.
+Monthly plans are Starter at USD 20 (140,000 credits, USD 0.000143 per result, 4% savings), Pro at USD 99 (770,000 credits, USD 0.000129 per result, 14% savings), and Business at USD 199 (1,670,000 credits, USD 0.000119 per result, 20% savings).
+Unused monthly credits carry over, and PAYG top-up credits never expire.
+Live trend reads (`GET /x/trends`, `GET /trends`) cost 1 credit per request, however many trends they return.
+Posts and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for post monitors).
 X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed.
-Empty searches, failed calls, retries, and filtered-out rows cost 0 credits.
+On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read.
+Empty searches, failed calls, retries, and filtered-out rows cost 0 credits (USD 0).
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
 
@@ -668,7 +695,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 ### Can I migrate from TwitterAPI.io?
 
 Yes. TwitterAPI.io permanently shut down on 2026-12-19 and returns HTTP `410` (`service_discontinued`).
-Switch to `client.X.Tweets.Search` with `Limit` for tweet search and `client.X.Users.RetrieveTweets` or `client.X.Users.RetrieveFollowers` with `PageSize` for timelines and followers.
+Switch to `client.X.Tweets.Search` with `Limit` for tweet search and `client.X.Users.RetrieveTweets`, `client.X.Users.RetrieveFollowers`, `client.X.Users.RetrieveFollowing`, or `client.X.Tweets.GetReplies` with `PageSize` for timelines, followers, following, and replies.
 Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## More Xquik tools
@@ -695,11 +722,12 @@ Examples include errors, bugs, missing data, slow responses, and unclear docs.
 Get the user's approval before sending a report or reading private replies.
 Use a full-access Xquik API key or an authorized MCP connection.
 
-| C# SDK call | REST request |
-| --- | --- |
-| `await client.Support.Tickets.Create(new TicketCreateParams { Subject = "...", Body = "...", IdempotencyKey = key })` | `POST /api/v1/support/tickets` |
-| `await client.Support.Tickets.Retrieve(id)` | `GET /api/v1/support/tickets/{id}` |
-| `await client.Support.Tickets.Reply(id, new TicketReplyParams { Body = "...", IdempotencyKey = key })` | `POST /api/v1/support/tickets/{id}/messages` |
+| Action | REST request | C# SDK call |
+| --- | --- | --- |
+| Open a support ticket | `POST /api/v1/support/tickets` | `await client.Support.Tickets.Create(new TicketCreateParams { Subject = "...", Body = "...", IdempotencyKey = key })` |
+| List support tickets | `GET /api/v1/support/tickets` | `await client.Support.Tickets.List()` |
+| Read a support ticket | `GET /api/v1/support/tickets/{id}` | `await client.Support.Tickets.Retrieve(id)` |
+| Reply to a support ticket | `POST /api/v1/support/tickets/{id}/messages` | `await client.Support.Tickets.Reply(id, new TicketReplyParams { Body = "...", IdempotencyKey = key })` |
 
 Replace `{id}` with `ticket.PublicID` (REST returns `publicId`, and MCP returns `public_id`).
 Use 1 to 500 characters for `Subject` (`subject`) and 1 to 10,000 for `Body` (`body`).
@@ -715,8 +743,49 @@ Remove API keys, credentials, cookies, and private data before sharing.
 
 Pass one cryptographically random UUID v4 (`Guid.NewGuid().ToString()`) in `IdempotencyKey` (`Idempotency-Key` header) per ticket or reply.
 Reuse it only when retrying identical text and attachments.
+If a ticket submission times out, check `await client.Support.Tickets.List()` (`GET /api/v1/support/tickets`) before retrying with a new key.
 Never log the key or put it in the report.
 MCP sets this header automatically.
+
+```csharp
+using System;
+using XTwitterScraper.Models.Support.Tickets;
+
+// Generate one random UUID v4 per ticket and reuse it only on identical retries.
+var createKey = Guid.NewGuid().ToString();
+var ticket = await client.Support.Tickets.Create(new TicketCreateParams
+{
+    Subject = "Unexpected search date filter result",
+    Body = "Called GET /api/v1/x/tweets/search with q=from:NASA. x-request-id: req_example.",
+    IdempotencyKey = createKey,
+});
+
+// Check ticket status and Support replies with PublicID.
+var thread = await client.Support.Tickets.Retrieve(ticket.PublicID);
+Console.WriteLine(thread);
+
+// Generate a new UUID v4 for each reply and reuse it only on identical retries.
+var replyKey = Guid.NewGuid().ToString();
+await client.Support.Tickets.Reply(
+    ticket.PublicID,
+    new TicketReplyParams
+    {
+        Body = "Retested with Limit = 20 and saw the same HTTP status.",
+        IdempotencyKey = replyKey,
+    }
+);
+```
+
+Or send the REST request directly with `curl -fsS`.
+
+```sh
+idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
+curl -fsS -X POST https://xquik.com/api/v1/support/tickets \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: $X_TWITTER_SCRAPER_API_KEY" \
+  -H "Idempotency-Key: $idempotency_key" \
+  -d '{"subject": "Unexpected search result", "body": "Called GET /api/v1/x/tweets/search with sanitized inputs. x-request-id: req_example."}'
+```
 
 ## Semantic versioning
 
@@ -726,7 +795,7 @@ Review the release notes before you upgrade between minor versions.
 
 ## Project policies
 
-Read [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md) & [Security](SECURITY.md).
+Read [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md), [Security](SECURITY.md) & [Citation metadata](CITATION.cff).
 See [OpenSSF evidence](OPENSSF.md) for verified controls and remaining blockers.
 Open an [issue](https://github.com/Xquik-dev/x-twitter-scraper-csharp/issues) for questions, bugs or suggestions.
 
