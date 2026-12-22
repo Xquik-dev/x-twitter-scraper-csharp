@@ -2,12 +2,14 @@
 
 ## Unreleased
 
+- Path parameters now percent-encode reserved characters with `Uri.EscapeDataString` so each value stays in one URL segment.
+- Path parameters now throw `XTwitterScraperInvalidDataException` when a value is null, empty, whitespace, `.`, `..`, or contains control characters.
+- `ExtractionRetrieveParams.Limit` XML documentation now states that a result page holds up to 10,000 results instead of 1,000.
 - Listed drafts now include `UpdatedAt`. Set it when you construct a `Draft`.
 - `EventDetail` exposes the monitored post ID, URL, author ID and username. Keyword monitors accept the 10 keyword event types. Account monitors keep their full event list.
 - Email challenges expose `ChallengeID`. Failed connection attempts can include `RetryAfterMs`.
 - Errors identify invalid parameters, field suggestions, missing permissions and skipped post entries. Structured errors include `Reason` and `NextStep`.
 - Updated `System.Text.Json` to 10.0.16.
-
 - `UserProfile` carries `WorkExperience`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `Title`, `CompanyName`, `EmploymentType`, `Location`, `Description`, start and end month and year, the `CompanyImage` and the linked `CompanyUser` account. A current role has no `EndMonth` or `EndYear`. A Community's `Creator` and members and a post's `TweetAuthor` carry it too.
 - Every page read's response carries `NextStep`, which says how to get the next page. A last page leaves it out, so it reads `null`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
 - `Error` carries `NextStep`, which says what to do next, and `LegacyErrorCode` and `Code` know `InvalidLanguage`, `InvalidLeague`, `InvalidGameID`, `UnsupportedLeague` and `GameNotFound`.
