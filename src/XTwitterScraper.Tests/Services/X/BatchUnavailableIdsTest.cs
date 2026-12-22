@@ -63,6 +63,30 @@ public class BatchUnavailableIdsTest
         Assert.Equal<string>(["3"], page.ProtectedIDs);
     }
 
+    [Theory]
+    [InlineData("", null, null)]
+    [InlineData(",\"failed_ids\":[\"24\"]", "24", null)]
+    [InlineData(",\"unprocessed_ids\":[\"23\",\"21\"]", null, "23,21")]
+    [InlineData(",\"failed_ids\":[\"24\"],\"unprocessed_ids\":[\"23\"]", "24", "23")]
+    public async Task ListReadsThePostsTheBatchLeftOut(
+        string fields,
+        string? failed,
+        string? unprocessed
+    )
+    {
+        using var client = Client(
+            "{\"tweets\":[],\"has_next_page\":false,\"next_cursor\":\"\"" + fields + "}"
+        );
+
+        var page = await client.X.Tweets.List(
+            new() { Ids = "20,24,23,21" },
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal<string>(failed?.Split(','), page.FailedIDs);
+        Assert.Equal<string>(unprocessed?.Split(','), page.UnprocessedIDs);
+    }
+
     [Fact]
     public void AnswersFromBeforeTheSplitReadNull()
     {

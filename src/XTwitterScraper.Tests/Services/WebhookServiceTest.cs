@@ -2,9 +2,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using XTwitterScraper.Exceptions;
 using XTwitterScraper.Models;
+using XTwitterScraper.Models.Webhooks;
 
 namespace XTwitterScraper.Tests.Services;
 
@@ -65,6 +68,54 @@ public class WebhookServiceTest : TestBase
             TestContext.Current.CancellationToken
         );
         Assert.NotNull(response);
+    }
+
+    [Fact]
+    public async Task Replay_Works()
+    {
+        var response = await this.client.Webhooks.Replay(
+            "id",
+            new()
+            {
+                From = DateTimeOffset.Parse("2026-12-10T09:00:00Z"),
+                To = DateTimeOffset.Parse("2026-12-10T10:00:00Z"),
+                Status = WebhookReplayStatus.Exhausted,
+            },
+            TestContext.Current.CancellationToken
+        );
+        Assert.NotNull(response);
+    }
+
+    [Fact]
+    public async Task Replay_NeedsAnID()
+    {
+        await Assert.ThrowsAsync<XTwitterScraperInvalidDataException>(() =>
+            this.client.Webhooks.Replay(
+                new()
+                {
+                    From = DateTimeOffset.Parse("2026-12-10T09:00:00Z"),
+                    To = DateTimeOffset.Parse("2026-12-10T10:00:00Z"),
+                    Status = WebhookReplayStatus.All,
+                },
+                TestContext.Current.CancellationToken
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Replay_WithRawResponse_Works()
+    {
+        using var response = await this.client.Webhooks.WithRawResponse.Replay(
+            "id",
+            new()
+            {
+                From = DateTimeOffset.Parse("2026-12-10T09:00:00Z"),
+                To = DateTimeOffset.Parse("2026-12-10T10:00:00Z"),
+                Status = WebhookReplayStatus.Delivered,
+            },
+            TestContext.Current.CancellationToken
+        );
+        Assert.True(response.IsSuccessStatusCode);
     }
 
     [Fact]

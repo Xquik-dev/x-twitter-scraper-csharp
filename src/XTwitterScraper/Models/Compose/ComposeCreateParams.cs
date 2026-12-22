@@ -16,10 +16,12 @@ using System = System;
 namespace XTwitterScraper.Models.Compose;
 
 /// <summary>
-/// Run one step of Xquik's three-step writing workflow. Compose returns questions,
-/// editorial rules, and source-specific Radar recommendations. Refine returns goal-specific
-/// guidance. Score applies deterministic text checks. It does not predict reach or
-/// expose X ranking weights.
+/// Run one step of Xquik's writing workflow. Compose returns questions and editorial
+/// rules. Refine returns goal-specific guidance. Score applies deterministic text checks.
+/// It does not predict reach or expose X ranking weights. The generate step writes drafts
+/// from a topic. Reply and quote answer a post, humanize rewrites a draft, thread writes
+/// connected posts, and hooks writes openings. A request costs 1 credit if it returns
+/// any drafts.
 ///
 /// <para>NOTE: Do not inherit from this type outside the SDK unless you're okay with
 /// breaking changes in non-major versions.</para>
@@ -169,7 +171,13 @@ public record class Body : ModelBase
             return Match(
                 composePrepareRequest: (x) => x.Step,
                 composeRefineRequest: (x) => x.Step,
-                composeScoreRequest: (x) => x.Step
+                composeScoreRequest: (x) => x.Step,
+                composeGenerateRequest: (x) => x.Step,
+                composeTargetTextRequest: (x) => x.Step.Json,
+                composeTargetIdRequest: (x) => x.Step.Json,
+                composeHumanizeRequest: (x) => x.Step,
+                composeThreadRequest: (x) => x.Step,
+                composeHooksRequest: (x) => x.Step
             );
         }
     }
@@ -181,7 +189,13 @@ public record class Body : ModelBase
             return Match<string?>(
                 composePrepareRequest: (x) => x.Topic,
                 composeRefineRequest: (x) => x.Topic,
-                composeScoreRequest: (_) => null
+                composeScoreRequest: (_) => null,
+                composeGenerateRequest: (x) => x.Topic,
+                composeTargetTextRequest: (_) => null,
+                composeTargetIdRequest: (_) => null,
+                composeHumanizeRequest: (_) => null,
+                composeThreadRequest: (x) => x.Topic,
+                composeHooksRequest: (x) => x.Topic
             );
         }
     }
@@ -204,6 +218,42 @@ public record class Body : ModelBase
         this._element = element;
     }
 
+    public Body(ComposeGenerateRequest value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
+    public Body(ComposeTargetTextRequest value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
+    public Body(ComposeTargetIdRequest value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
+    public Body(ComposeHumanizeRequest value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
+    public Body(ComposeThreadRequest value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
+    public Body(ComposeHooksRequest value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
     public Body(JsonElement element)
     {
         this._element = element;
@@ -213,7 +263,7 @@ public record class Body : ModelBase
     /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
     /// type <see cref="ComposePrepareRequest"/>.
     ///
-    /// <para>Consider using <see cref="Switch"/> or <see cref="Match"/> if you need to handle every variant.</para>
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
     ///
     /// <example>
     /// <code>
@@ -234,7 +284,7 @@ public record class Body : ModelBase
     /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
     /// type <see cref="ComposeRefineRequest"/>.
     ///
-    /// <para>Consider using <see cref="Switch"/> or <see cref="Match"/> if you need to handle every variant.</para>
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
     ///
     /// <example>
     /// <code>
@@ -255,7 +305,7 @@ public record class Body : ModelBase
     /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
     /// type <see cref="ComposeScoreRequest"/>.
     ///
-    /// <para>Consider using <see cref="Switch"/> or <see cref="Match"/> if you need to handle every variant.</para>
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
     ///
     /// <example>
     /// <code>
@@ -273,14 +323,143 @@ public record class Body : ModelBase
     }
 
     /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeGenerateRequest"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickComposeGenerateRequest(out var value)) {
+    ///     // `value` is of type `ComposeGenerateRequest`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickComposeGenerateRequest([NotNullWhen(true)] out ComposeGenerateRequest? value)
+    {
+        value = this.Value as ComposeGenerateRequest;
+        return value != null;
+    }
+
+    /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeTargetTextRequest"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickComposeTargetTextRequest(out var value)) {
+    ///     // `value` is of type `ComposeTargetTextRequest`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickComposeTargetTextRequest(
+        [NotNullWhen(true)] out ComposeTargetTextRequest? value
+    )
+    {
+        value = this.Value as ComposeTargetTextRequest;
+        return value != null;
+    }
+
+    /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeTargetIdRequest"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickComposeTargetIdRequest(out var value)) {
+    ///     // `value` is of type `ComposeTargetIdRequest`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickComposeTargetIdRequest([NotNullWhen(true)] out ComposeTargetIdRequest? value)
+    {
+        value = this.Value as ComposeTargetIdRequest;
+        return value != null;
+    }
+
+    /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeHumanizeRequest"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickComposeHumanizeRequest(out var value)) {
+    ///     // `value` is of type `ComposeHumanizeRequest`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickComposeHumanizeRequest([NotNullWhen(true)] out ComposeHumanizeRequest? value)
+    {
+        value = this.Value as ComposeHumanizeRequest;
+        return value != null;
+    }
+
+    /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeThreadRequest"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickComposeThreadRequest(out var value)) {
+    ///     // `value` is of type `ComposeThreadRequest`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickComposeThreadRequest([NotNullWhen(true)] out ComposeThreadRequest? value)
+    {
+        value = this.Value as ComposeThreadRequest;
+        return value != null;
+    }
+
+    /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeHooksRequest"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickComposeHooksRequest(out var value)) {
+    ///     // `value` is of type `ComposeHooksRequest`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickComposeHooksRequest([NotNullWhen(true)] out ComposeHooksRequest? value)
+    {
+        value = this.Value as ComposeHooksRequest;
+        return value != null;
+    }
+
+    /// <summary>
     /// Calls the function parameter corresponding to the variant the instance was constructed with.
     ///
-    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <see cref="Match"/>
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Match</c>
     /// if you need your function parameters to return something.</para>
     ///
     /// <exception cref="XTwitterScraperInvalidDataException">
     /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
-    /// that doesn't match any variant's expected shape).
+    /// that doesn't match any variant's expected shape), or with a
+    /// variant this overload takes no parameter for.
     /// </exception>
     ///
     /// <example>
@@ -318,15 +497,91 @@ public record class Body : ModelBase
     }
 
     /// <summary>
-    /// Calls the function parameter corresponding to the variant the instance was constructed with and
-    /// returns its result.
+    /// Calls the function parameter corresponding to the variant the instance was constructed with.
     ///
-    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <see cref="Switch"/>
-    /// if you don't need your function parameters to return a value.</para>
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Match</c>
+    /// if you need your function parameters to return something.</para>
     ///
     /// <exception cref="XTwitterScraperInvalidDataException">
     /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
     /// that doesn't match any variant's expected shape).
+    /// </exception>
+    ///
+    /// <example>
+    /// <code>
+    /// instance.Switch(
+    ///     (ComposePrepareRequest value) =&gt; {...},
+    ///     (ComposeRefineRequest value) =&gt; {...},
+    ///     (ComposeScoreRequest value) =&gt; {...},
+    ///     (ComposeGenerateRequest value) =&gt; {...},
+    ///     (ComposeTargetTextRequest value) =&gt; {...},
+    ///     (ComposeTargetIdRequest value) =&gt; {...},
+    ///     (ComposeHumanizeRequest value) =&gt; {...},
+    ///     (ComposeThreadRequest value) =&gt; {...},
+    ///     (ComposeHooksRequest value) =&gt; {...}
+    /// );
+    /// </code>
+    /// </example>
+    /// </summary>
+    public void Switch(
+        System::Action<ComposePrepareRequest> composePrepareRequest,
+        System::Action<ComposeRefineRequest> composeRefineRequest,
+        System::Action<ComposeScoreRequest> composeScoreRequest,
+        System::Action<ComposeGenerateRequest> composeGenerateRequest,
+        System::Action<ComposeTargetTextRequest> composeTargetTextRequest,
+        System::Action<ComposeTargetIdRequest> composeTargetIdRequest,
+        System::Action<ComposeHumanizeRequest> composeHumanizeRequest,
+        System::Action<ComposeThreadRequest> composeThreadRequest,
+        System::Action<ComposeHooksRequest> composeHooksRequest
+    )
+    {
+        switch (this.Value)
+        {
+            case ComposePrepareRequest value:
+                composePrepareRequest(value);
+                break;
+            case ComposeRefineRequest value:
+                composeRefineRequest(value);
+                break;
+            case ComposeScoreRequest value:
+                composeScoreRequest(value);
+                break;
+            case ComposeGenerateRequest value:
+                composeGenerateRequest(value);
+                break;
+            case ComposeTargetTextRequest value:
+                composeTargetTextRequest(value);
+                break;
+            case ComposeTargetIdRequest value:
+                composeTargetIdRequest(value);
+                break;
+            case ComposeHumanizeRequest value:
+                composeHumanizeRequest(value);
+                break;
+            case ComposeThreadRequest value:
+                composeThreadRequest(value);
+                break;
+            case ComposeHooksRequest value:
+                composeHooksRequest(value);
+                break;
+            default:
+                throw new XTwitterScraperInvalidDataException(
+                    "Data did not match any variant of Body"
+                );
+        }
+    }
+
+    /// <summary>
+    /// Calls the function parameter corresponding to the variant the instance was constructed with and
+    /// returns its result.
+    ///
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Switch</c>
+    /// if you don't need your function parameters to return a value.</para>
+    ///
+    /// <exception cref="XTwitterScraperInvalidDataException">
+    /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
+    /// that doesn't match any variant's expected shape), or with a
+    /// variant this overload takes no parameter for.
     /// </exception>
     ///
     /// <example>
@@ -356,11 +611,80 @@ public record class Body : ModelBase
         };
     }
 
+    /// <summary>
+    /// Calls the function parameter corresponding to the variant the instance was constructed with and
+    /// returns its result.
+    ///
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Switch</c>
+    /// if you don't need your function parameters to return a value.</para>
+    ///
+    /// <exception cref="XTwitterScraperInvalidDataException">
+    /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
+    /// that doesn't match any variant's expected shape).
+    /// </exception>
+    ///
+    /// <example>
+    /// <code>
+    /// var result = instance.Match(
+    ///     (ComposePrepareRequest value) =&gt; {...},
+    ///     (ComposeRefineRequest value) =&gt; {...},
+    ///     (ComposeScoreRequest value) =&gt; {...},
+    ///     (ComposeGenerateRequest value) =&gt; {...},
+    ///     (ComposeTargetTextRequest value) =&gt; {...},
+    ///     (ComposeTargetIdRequest value) =&gt; {...},
+    ///     (ComposeHumanizeRequest value) =&gt; {...},
+    ///     (ComposeThreadRequest value) =&gt; {...},
+    ///     (ComposeHooksRequest value) =&gt; {...}
+    /// );
+    /// </code>
+    /// </example>
+    /// </summary>
+    public T Match<T>(
+        System::Func<ComposePrepareRequest, T> composePrepareRequest,
+        System::Func<ComposeRefineRequest, T> composeRefineRequest,
+        System::Func<ComposeScoreRequest, T> composeScoreRequest,
+        System::Func<ComposeGenerateRequest, T> composeGenerateRequest,
+        System::Func<ComposeTargetTextRequest, T> composeTargetTextRequest,
+        System::Func<ComposeTargetIdRequest, T> composeTargetIdRequest,
+        System::Func<ComposeHumanizeRequest, T> composeHumanizeRequest,
+        System::Func<ComposeThreadRequest, T> composeThreadRequest,
+        System::Func<ComposeHooksRequest, T> composeHooksRequest
+    )
+    {
+        return this.Value switch
+        {
+            ComposePrepareRequest value => composePrepareRequest(value),
+            ComposeRefineRequest value => composeRefineRequest(value),
+            ComposeScoreRequest value => composeScoreRequest(value),
+            ComposeGenerateRequest value => composeGenerateRequest(value),
+            ComposeTargetTextRequest value => composeTargetTextRequest(value),
+            ComposeTargetIdRequest value => composeTargetIdRequest(value),
+            ComposeHumanizeRequest value => composeHumanizeRequest(value),
+            ComposeThreadRequest value => composeThreadRequest(value),
+            ComposeHooksRequest value => composeHooksRequest(value),
+            _ => throw new XTwitterScraperInvalidDataException(
+                "Data did not match any variant of Body"
+            ),
+        };
+    }
+
     public static implicit operator Body(ComposePrepareRequest value) => new(value);
 
     public static implicit operator Body(ComposeRefineRequest value) => new(value);
 
     public static implicit operator Body(ComposeScoreRequest value) => new(value);
+
+    public static implicit operator Body(ComposeGenerateRequest value) => new(value);
+
+    public static implicit operator Body(ComposeTargetTextRequest value) => new(value);
+
+    public static implicit operator Body(ComposeTargetIdRequest value) => new(value);
+
+    public static implicit operator Body(ComposeHumanizeRequest value) => new(value);
+
+    public static implicit operator Body(ComposeThreadRequest value) => new(value);
+
+    public static implicit operator Body(ComposeHooksRequest value) => new(value);
 
     /// <summary>
     /// Validates that the instance was constructed with a known variant and that this variant is valid
@@ -379,7 +703,13 @@ public record class Body : ModelBase
         this.Switch(
             (composePrepareRequest) => composePrepareRequest.Validate(),
             (composeRefineRequest) => composeRefineRequest.Validate(),
-            (composeScoreRequest) => composeScoreRequest.Validate()
+            (composeScoreRequest) => composeScoreRequest.Validate(),
+            (composeGenerateRequest) => composeGenerateRequest.Validate(),
+            (composeTargetTextRequest) => composeTargetTextRequest.Validate(),
+            (composeTargetIdRequest) => composeTargetIdRequest.Validate(),
+            (composeHumanizeRequest) => composeHumanizeRequest.Validate(),
+            (composeThreadRequest) => composeThreadRequest.Validate(),
+            (composeHooksRequest) => composeHooksRequest.Validate()
         );
     }
 
@@ -406,6 +736,12 @@ public record class Body : ModelBase
             ComposePrepareRequest _ => 0,
             ComposeRefineRequest _ => 1,
             ComposeScoreRequest _ => 2,
+            ComposeGenerateRequest _ => 3,
+            ComposeTargetTextRequest _ => 4,
+            ComposeTargetIdRequest _ => 5,
+            ComposeHumanizeRequest _ => 6,
+            ComposeThreadRequest _ => 7,
+            ComposeHooksRequest _ => 8,
             _ => -1,
         };
     }
@@ -420,41 +756,54 @@ sealed class BodyConverter : JsonConverter<Body>
     )
     {
         var element = JsonSerializer.Deserialize<JsonElement>(ref reader, options);
-        try
+        if (UnionVariant.Read<ComposeRefineRequest>(element, options) is { } composeRefineRequest)
         {
-            var deserialized = JsonSerializer.Deserialize<ComposeRefineRequest>(element, options);
-            if (deserialized != null)
-            {
-                deserialized.Validate();
-                return new(deserialized, element);
-            }
+            return new(composeRefineRequest, element);
         }
-        catch (System::Exception e)
-            when (e is JsonException || e is XTwitterScraperInvalidDataException) { }
-
-        try
+        if (UnionVariant.Read<ComposePrepareRequest>(element, options) is { } composePrepareRequest)
         {
-            var deserialized = JsonSerializer.Deserialize<ComposePrepareRequest>(element, options);
-            if (deserialized != null)
-            {
-                deserialized.Validate();
-                return new(deserialized, element);
-            }
+            return new(composePrepareRequest, element);
         }
-        catch (System::Exception e)
-            when (e is JsonException || e is XTwitterScraperInvalidDataException) { }
-
-        try
+        if (UnionVariant.Read<ComposeScoreRequest>(element, options) is { } composeScoreRequest)
         {
-            var deserialized = JsonSerializer.Deserialize<ComposeScoreRequest>(element, options);
-            if (deserialized != null)
-            {
-                deserialized.Validate();
-                return new(deserialized, element);
-            }
+            return new(composeScoreRequest, element);
         }
-        catch (System::Exception e)
-            when (e is JsonException || e is XTwitterScraperInvalidDataException) { }
+        if (
+            UnionVariant.Read<ComposeGenerateRequest>(element, options) is
+            { } composeGenerateRequest
+        )
+        {
+            return new(composeGenerateRequest, element);
+        }
+        if (
+            UnionVariant.Read<ComposeTargetTextRequest>(element, options) is
+            { } composeTargetTextRequest
+        )
+        {
+            return new(composeTargetTextRequest, element);
+        }
+        if (
+            UnionVariant.Read<ComposeTargetIdRequest>(element, options) is
+            { } composeTargetIdRequest
+        )
+        {
+            return new(composeTargetIdRequest, element);
+        }
+        if (
+            UnionVariant.Read<ComposeHumanizeRequest>(element, options) is
+            { } composeHumanizeRequest
+        )
+        {
+            return new(composeHumanizeRequest, element);
+        }
+        if (UnionVariant.Read<ComposeThreadRequest>(element, options) is { } composeThreadRequest)
+        {
+            return new(composeThreadRequest, element);
+        }
+        if (UnionVariant.Read<ComposeHooksRequest>(element, options) is { } composeHooksRequest)
+        {
+            return new(composeHooksRequest, element);
+        }
 
         return new(element);
     }
@@ -533,6 +882,48 @@ public sealed record class ComposePrepareRequest : JsonModel
         }
     }
 
+    /// <summary>
+    /// Set to true to request drafts. A request costs 1 credit if any draft passes, or 0 if all fail. Defaults to false, which returns free guidance.
+    /// </summary>
+    public bool? Generate
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("generate");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("generate", value);
+        }
+    }
+
+    /// <summary>
+    /// Maximum number of drafts to return, from 1 to 8. Defaults to 4. Drafts that fail a check are left out.
+    /// </summary>
+    public long? CandidateCount
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<long>("candidateCount");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("candidateCount", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -543,6 +934,8 @@ public sealed record class ComposePrepareRequest : JsonModel
         _ = this.Topic;
         this.Goal?.Validate();
         _ = this.StyleUsername;
+        _ = this.Generate;
+        _ = this.CandidateCount;
     }
 
     public ComposePrepareRequest()
@@ -759,6 +1152,48 @@ public sealed record class ComposeRefineRequest : JsonModel
         }
     }
 
+    /// <summary>
+    /// Set to true to request drafts. A request costs 1 credit if any draft passes, or 0 if all fail. Defaults to false, which returns free guidance.
+    /// </summary>
+    public bool? Generate
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("generate");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("generate", value);
+        }
+    }
+
+    /// <summary>
+    /// Maximum number of drafts to return, from 1 to 8. Defaults to 4. Drafts that fail a check are left out.
+    /// </summary>
+    public long? CandidateCount
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<long>("candidateCount");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("candidateCount", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -772,6 +1207,8 @@ public sealed record class ComposeRefineRequest : JsonModel
         _ = this.AdditionalContext;
         _ = this.CallToAction;
         this.MediaType?.Validate();
+        _ = this.Generate;
+        _ = this.CandidateCount;
     }
 
     public ComposeRefineRequest()

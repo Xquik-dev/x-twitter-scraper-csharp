@@ -35,19 +35,26 @@ public record class ComposeCreateResponse : ModelBase
             return Match<string?>(
                 prepareResult: (x) => x.IntentUrl,
                 refineResult: (x) => x.IntentUrl,
-                scoreResult: (x) => x.IntentUrl
+                scoreResult: (x) => x.IntentUrl,
+                writingResult: (_) => null,
+                generationResult: (_) => null
             );
         }
     }
 
-    public string NextStep
+    /// <summary>
+    /// What to do next. Null for a <see cref="ComposeWritingResult"/>, which has none.
+    /// </summary>
+    public string? NextStep
     {
         get
         {
-            return Match(
+            return Match<string?>(
                 prepareResult: (x) => x.NextStep,
                 refineResult: (x) => x.NextStep,
-                scoreResult: (x) => x.NextStep
+                scoreResult: (x) => x.NextStep,
+                writingResult: (_) => null,
+                generationResult: (x) => x.NextStep
             );
         }
     }
@@ -70,6 +77,18 @@ public record class ComposeCreateResponse : ModelBase
         this._element = element;
     }
 
+    public ComposeCreateResponse(ComposeWritingResult value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
+    public ComposeCreateResponse(ComposeGenerationResult value, JsonElement? element = null)
+    {
+        this.Value = value;
+        this._element = element;
+    }
+
     public ComposeCreateResponse(JsonElement element)
     {
         this._element = element;
@@ -79,7 +98,7 @@ public record class ComposeCreateResponse : ModelBase
     /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
     /// type <see cref="ComposePrepareResult"/>.
     ///
-    /// <para>Consider using <see cref="Switch"/> or <see cref="Match"/> if you need to handle every variant.</para>
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
     ///
     /// <example>
     /// <code>
@@ -100,7 +119,7 @@ public record class ComposeCreateResponse : ModelBase
     /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
     /// type <see cref="ComposeRefineResult"/>.
     ///
-    /// <para>Consider using <see cref="Switch"/> or <see cref="Match"/> if you need to handle every variant.</para>
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
     ///
     /// <example>
     /// <code>
@@ -121,7 +140,7 @@ public record class ComposeCreateResponse : ModelBase
     /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
     /// type <see cref="ComposeScoreResult"/>.
     ///
-    /// <para>Consider using <see cref="Switch"/> or <see cref="Match"/> if you need to handle every variant.</para>
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
     ///
     /// <example>
     /// <code>
@@ -139,14 +158,57 @@ public record class ComposeCreateResponse : ModelBase
     }
 
     /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeWritingResult"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickWritingResult(out var value)) {
+    ///     // `value` is of type `ComposeWritingResult`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickWritingResult([NotNullWhen(true)] out ComposeWritingResult? value)
+    {
+        value = this.Value as ComposeWritingResult;
+        return value != null;
+    }
+
+    /// <summary>
+    /// Returns true and sets the <c>out</c> parameter if the instance was constructed with a variant of
+    /// type <see cref="ComposeGenerationResult"/>.
+    ///
+    /// <para>Consider using <c>Switch</c> or <c>Match</c> if you need to handle every variant.</para>
+    ///
+    /// <example>
+    /// <code>
+    /// if (instance.TryPickGenerationResult(out var value)) {
+    ///     // `value` is of type `ComposeGenerationResult`
+    ///     Console.WriteLine(value);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    public bool TryPickGenerationResult([NotNullWhen(true)] out ComposeGenerationResult? value)
+    {
+        value = this.Value as ComposeGenerationResult;
+        return value != null;
+    }
+
+    /// <summary>
     /// Calls the function parameter corresponding to the variant the instance was constructed with.
     ///
-    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <see cref="Match"/>
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Match</c>
     /// if you need your function parameters to return something.</para>
     ///
     /// <exception cref="XTwitterScraperInvalidDataException">
     /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
-    /// that doesn't match any variant's expected shape).
+    /// that doesn't match any variant's expected shape), or with a
+    /// variant this overload takes no parameter for.
     /// </exception>
     ///
     /// <example>
@@ -184,15 +246,71 @@ public record class ComposeCreateResponse : ModelBase
     }
 
     /// <summary>
-    /// Calls the function parameter corresponding to the variant the instance was constructed with and
-    /// returns its result.
+    /// Calls the function parameter corresponding to the variant the instance was constructed with.
     ///
-    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <see cref="Switch"/>
-    /// if you don't need your function parameters to return a value.</para>
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Match</c>
+    /// if you need your function parameters to return something.</para>
     ///
     /// <exception cref="XTwitterScraperInvalidDataException">
     /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
     /// that doesn't match any variant's expected shape).
+    /// </exception>
+    ///
+    /// <example>
+    /// <code>
+    /// instance.Switch(
+    ///     (ComposePrepareResult value) =&gt; {...},
+    ///     (ComposeRefineResult value) =&gt; {...},
+    ///     (ComposeScoreResult value) =&gt; {...},
+    ///     (ComposeWritingResult value) =&gt; {...},
+    ///     (ComposeGenerationResult value) =&gt; {...}
+    /// );
+    /// </code>
+    /// </example>
+    /// </summary>
+    public void Switch(
+        System::Action<ComposePrepareResult> prepareResult,
+        System::Action<ComposeRefineResult> refineResult,
+        System::Action<ComposeScoreResult> scoreResult,
+        System::Action<ComposeWritingResult> writingResult,
+        System::Action<ComposeGenerationResult> generationResult
+    )
+    {
+        switch (this.Value)
+        {
+            case ComposePrepareResult value:
+                prepareResult(value);
+                break;
+            case ComposeRefineResult value:
+                refineResult(value);
+                break;
+            case ComposeScoreResult value:
+                scoreResult(value);
+                break;
+            case ComposeWritingResult value:
+                writingResult(value);
+                break;
+            case ComposeGenerationResult value:
+                generationResult(value);
+                break;
+            default:
+                throw new XTwitterScraperInvalidDataException(
+                    "Data did not match any variant of ComposeCreateResponse"
+                );
+        }
+    }
+
+    /// <summary>
+    /// Calls the function parameter corresponding to the variant the instance was constructed with and
+    /// returns its result.
+    ///
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Switch</c>
+    /// if you don't need your function parameters to return a value.</para>
+    ///
+    /// <exception cref="XTwitterScraperInvalidDataException">
+    /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
+    /// that doesn't match any variant's expected shape), or with a
+    /// variant this overload takes no parameter for.
     /// </exception>
     ///
     /// <example>
@@ -222,11 +340,61 @@ public record class ComposeCreateResponse : ModelBase
         };
     }
 
+    /// <summary>
+    /// Calls the function parameter corresponding to the variant the instance was constructed with and
+    /// returns its result.
+    ///
+    /// <para>Use the <c>TryPick</c> method(s) if you don't need to handle every variant, or <c>Switch</c>
+    /// if you don't need your function parameters to return a value.</para>
+    ///
+    /// <exception cref="XTwitterScraperInvalidDataException">
+    /// Thrown when the instance was constructed with an unknown variant (e.g. deserialized from raw data
+    /// that doesn't match any variant's expected shape).
+    /// </exception>
+    ///
+    /// <example>
+    /// <code>
+    /// var result = instance.Match(
+    ///     (ComposePrepareResult value) =&gt; {...},
+    ///     (ComposeRefineResult value) =&gt; {...},
+    ///     (ComposeScoreResult value) =&gt; {...},
+    ///     (ComposeWritingResult value) =&gt; {...},
+    ///     (ComposeGenerationResult value) =&gt; {...}
+    /// );
+    /// </code>
+    /// </example>
+    /// </summary>
+    public T Match<T>(
+        System::Func<ComposePrepareResult, T> prepareResult,
+        System::Func<ComposeRefineResult, T> refineResult,
+        System::Func<ComposeScoreResult, T> scoreResult,
+        System::Func<ComposeWritingResult, T> writingResult,
+        System::Func<ComposeGenerationResult, T> generationResult
+    )
+    {
+        return this.Value switch
+        {
+            ComposePrepareResult value => prepareResult(value),
+            ComposeRefineResult value => refineResult(value),
+            ComposeScoreResult value => scoreResult(value),
+            ComposeWritingResult value => writingResult(value),
+            ComposeGenerationResult value => generationResult(value),
+            _ => throw new XTwitterScraperInvalidDataException(
+                "Data did not match any variant of ComposeCreateResponse"
+            ),
+        };
+    }
+
     public static implicit operator ComposeCreateResponse(ComposePrepareResult value) => new(value);
 
     public static implicit operator ComposeCreateResponse(ComposeRefineResult value) => new(value);
 
     public static implicit operator ComposeCreateResponse(ComposeScoreResult value) => new(value);
+
+    public static implicit operator ComposeCreateResponse(ComposeWritingResult value) => new(value);
+
+    public static implicit operator ComposeCreateResponse(ComposeGenerationResult value) =>
+        new(value);
 
     /// <summary>
     /// Validates that the instance was constructed with a known variant and that this variant is valid
@@ -247,7 +415,9 @@ public record class ComposeCreateResponse : ModelBase
         this.Switch(
             (prepareResult) => prepareResult.Validate(),
             (refineResult) => refineResult.Validate(),
-            (scoreResult) => scoreResult.Validate()
+            (scoreResult) => scoreResult.Validate(),
+            (writingResult) => writingResult.Validate(),
+            (generationResult) => generationResult.Validate()
         );
     }
 
@@ -274,6 +444,8 @@ public record class ComposeCreateResponse : ModelBase
             ComposePrepareResult _ => 0,
             ComposeRefineResult _ => 1,
             ComposeScoreResult _ => 2,
+            ComposeWritingResult _ => 3,
+            ComposeGenerationResult _ => 4,
             _ => -1,
         };
     }
@@ -288,41 +460,26 @@ sealed class ComposeCreateResponseConverter : JsonConverter<ComposeCreateRespons
     )
     {
         var element = JsonSerializer.Deserialize<JsonElement>(ref reader, options);
-        try
+        if (UnionVariant.Read<ComposeWritingResult>(element, options) is { } writingResult)
         {
-            var deserialized = JsonSerializer.Deserialize<ComposePrepareResult>(element, options);
-            if (deserialized != null)
-            {
-                deserialized.Validate();
-                return new(deserialized, element);
-            }
+            return new(writingResult, element);
         }
-        catch (System::Exception e)
-            when (e is JsonException || e is XTwitterScraperInvalidDataException) { }
-
-        try
+        if (UnionVariant.Read<ComposeGenerationResult>(element, options) is { } generationResult)
         {
-            var deserialized = JsonSerializer.Deserialize<ComposeScoreResult>(element, options);
-            if (deserialized != null)
-            {
-                deserialized.Validate();
-                return new(deserialized, element);
-            }
+            return new(generationResult, element);
         }
-        catch (System::Exception e)
-            when (e is JsonException || e is XTwitterScraperInvalidDataException) { }
-
-        try
+        if (UnionVariant.Read<ComposePrepareResult>(element, options) is { } prepareResult)
         {
-            var deserialized = JsonSerializer.Deserialize<ComposeRefineResult>(element, options);
-            if (deserialized != null)
-            {
-                deserialized.Validate();
-                return new(deserialized, element);
-            }
+            return new(prepareResult, element);
         }
-        catch (System::Exception e)
-            when (e is JsonException || e is XTwitterScraperInvalidDataException) { }
+        if (UnionVariant.Read<ComposeScoreResult>(element, options) is { } scoreResult)
+        {
+            return new(scoreResult, element);
+        }
+        if (UnionVariant.Read<ComposeRefineResult>(element, options) is { } refineResult)
+        {
+            return new(refineResult, element);
+        }
 
         return new(element);
     }
