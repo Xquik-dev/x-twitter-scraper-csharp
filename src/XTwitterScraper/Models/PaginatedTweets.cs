@@ -293,6 +293,54 @@ public record class PaginatedTweets : JsonModel
         }
     }
 
+    /// <summary>
+    /// Requested post IDs that failed to load, in request order. They cost nothing. Retry them. Only a lookup by <c>ids</c> has it, and it is null when every post loaded.
+    /// </summary>
+    public IReadOnlyList<string>? FailedIDs
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("failed_ids");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<string>?>(
+                "failed_ids",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
+    /// <summary>
+    /// Requested post IDs skipped because your credits ran out, in request order. They cost nothing. Retry them after adding credits. Only a lookup by <c>ids</c> has it, and it is null when your credits covered every post.
+    /// </summary>
+    public IReadOnlyList<string>? UnprocessedIDs
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("unprocessed_ids");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<string>?>(
+                "unprocessed_ids",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -316,6 +364,8 @@ public record class PaginatedTweets : JsonModel
         {
             item.Validate();
         }
+        _ = this.FailedIDs;
+        _ = this.UnprocessedIDs;
     }
 
     public PaginatedTweets() { }
