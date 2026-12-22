@@ -68,6 +68,29 @@ public class GuestWalletTopupParamsTest : TestBase
         );
     }
 
+    [Theory]
+    [InlineData("My API Key", null)]
+    [InlineData(null, "My Bearer Token")]
+    [InlineData("My API Key", "My Bearer Token")]
+    public void EitherCredentialIsSent(string? apiKey, string? bearerToken)
+    {
+        using HttpRequestMessage request = new();
+        GuestWalletTopupParams parameters = new()
+        {
+            AmountMinor = 1000,
+            IdempotencyKey = "topup-1",
+        };
+
+        parameters.AddHeadersToRequest(
+            request,
+            new() { ApiKey = apiKey, BearerToken = bearerToken }
+        );
+
+        Assert.Equal(apiKey != null, request.Headers.Contains("x-api-key"));
+        Assert.Equal(bearerToken, request.Headers.Authorization?.Parameter);
+        Assert.Equal(bearerToken == null ? null : "Bearer", request.Headers.Authorization?.Scheme);
+    }
+
     [Fact]
     public void CopyConstructor_Works()
     {
