@@ -651,7 +651,7 @@ Each metered operation deducts from the same shared credit balance.
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts, tweets, and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for post monitors, webhooks included) | USD 0.0045 per hour |
+| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for tweet monitors, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, retried, or filtered-out calls | 0 credits | USD 0 |
 
 On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
@@ -668,7 +668,7 @@ Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/e
 ### Is this the official X API or an X (Twitter) API alternative?
 
 Xquik is an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api) and the cheapest Twitter scraper API.
-This C# X (Twitter) API SDK calls the Xquik REST API, not X Corp., with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
+This C# X (Twitter) API SDK calls the Xquik REST API, not X Corp., with pay-per-use X (Twitter) API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
@@ -677,7 +677,7 @@ X (Twitter) API pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 
 Monthly plans are Starter at USD 20 (140,000 credits, USD 0.000143 per result, 4% savings), Pro at USD 99 (770,000 credits, USD 0.000129 per result, 14% savings), and Business at USD 199 (1,670,000 credits, USD 0.000119 per result, 20% savings).
 Unused monthly credits carry over, and PAYG top-up credits never expire.
 Live trend reads (`GET /x/trends`, `GET /trends`) cost 1 credit per request, however many trends they return.
-Posts and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for post monitors).
+Tweets and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for tweet monitors).
 X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed.
 On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read.
 Empty searches, failed calls, retries, and filtered-out rows cost 0 credits (USD 0).
