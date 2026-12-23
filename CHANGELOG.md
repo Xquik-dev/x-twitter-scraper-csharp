@@ -6,8 +6,13 @@
 
 ### Breaking Changes
 
+* `Extractions.Run` returns `ExtractionRunResponse` as a union of `ExtractionEstimateCostResponse` and `ExtractionStarted`. Read `ID`, `Status`, and `ToolType` from the started result with `TryPickStarted` or `Match`. The `ExtractionRunResponseToolType` enum has been removed.
+* `AccountReauthResponse` (from `X.Accounts.Reauth`) and `AccountConnectionChallengeSubmitResponse` are union types. `CreatedAt`, `Health`, `XUserID`, and `XUsername` are no longer members on them, and their `Health` enums have been removed.
+* Event types on events and webhooks use `WebhookEventType` instead of `ApiEnum<string, EventType>` across `Event.Type`, `EventDetail.Type`, `EventListParams.EventType`, and `EventTypes` on `Webhook`, `WebhookCreateParams`, `WebhookCreateResponse`, and `WebhookUpdateParams`. Assigning `EventType.TweetNew` still works, while lists typed as `List<ApiEnum<string, EventType>>` and calls to `.Value()` or `.Raw()` must be updated.
+* `Instructions` on `GuestWalletCreateResponse` and `GuestWalletTopupResponse` is a required `string` instead of a `JsonElement`.
+* `XLoginProxyError` has been removed from `LegacyErrorCode` and `Code`.
+* `IXTwitterScraperClient` and the service interfaces include new members, so custom implementations such as test fakes must implement them.
 * `ComposeCreateResponse.NextStep` is now `string?` instead of `string` because the five writing steps return no next step. Callers that treat nullable reference warnings as errors must handle `null`.
-* `FootballScheduleGame.Rankings` is required, as the API marks it, so code that builds a `FootballScheduleGame` with an initializer must now set it.
 * Listed drafts now include required `UpdatedAt`. Set `UpdatedAt` when you construct a `Draft` with an initializer.
 
 ### Features
@@ -54,7 +59,7 @@
 ### Bug Fixes
 
 * `GuestWalletRetrieveStatusParams` and `GuestWalletTopupParams` now send `BearerToken` (`OAuthBearer`) in addition to `ApiKey` so guest keys work through `Authorization: Bearer`.
-* Path parameters are percent-encoded, and values that are null, empty, only whitespace, `.`, `..`, or contain control characters throw `XTwitterScraperInvalidDataException` before a request is sent.
+* Path parameters are percent-encoded, and values that are null, empty, only whitespace, `.`, `..`, or contain control characters throw `XTwitterScraperInvalidDataException` before a request is sent. Pass plain unencoded IDs rather than percent-encoding them before calling the client.
 * Response validation accepts the compose score result. `TotalChecks` is 1 and each engagement `Multiplier` is `Source default. Production value can vary.`, as the API returns them.
 
 ### Documentation
