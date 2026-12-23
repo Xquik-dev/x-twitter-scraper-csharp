@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (2026-12-22)
+## 0.7.0 (2026-12-23)
 
 [Full changelog from v0.6.2 to v0.7.0](https://github.com/Xquik-dev/x-twitter-scraper-csharp/compare/v0.6.2...v0.7.0)
 
@@ -54,8 +54,7 @@
 ### Bug Fixes
 
 * `GuestWalletRetrieveStatusParams` and `GuestWalletTopupParams` now send `BearerToken` (`OAuthBearer`) in addition to `ApiKey` so guest keys work through `Authorization: Bearer`.
-* Path parameters now percent-encode reserved characters with `Uri.EscapeDataString` so each value stays in one URL segment.
-* Path parameters now throw `XTwitterScraperInvalidDataException` when a value is null, empty, whitespace, `.`, `..`, or contains control characters.
+* Path parameters are percent-encoded, and values that are null, empty, only whitespace, `.`, `..`, or contain control characters throw `XTwitterScraperInvalidDataException` before a request is sent.
 * Response validation accepts the compose score result. `TotalChecks` is 1 and each engagement `Multiplier` is `Source default. Production value can vary.`, as the API returns them.
 
 ### Documentation
