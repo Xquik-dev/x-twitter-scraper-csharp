@@ -2,8 +2,6 @@
 
 ## 0.7.0 (2026-12-23)
 
-[Full changelog from v0.6.2 to v0.7.0](https://github.com/Xquik-dev/x-twitter-scraper-csharp/compare/v0.6.2...v0.7.0)
-
 ### Breaking Changes
 
 * `Extractions.Run` returns `ExtractionRunResponse` as a union of `ExtractionEstimateCostResponse` and `ExtractionStarted`. Read `ID`, `Status`, and `ToolType` from the started result with `TryPickStarted` or `Match`. The `ExtractionRunResponseToolType` enum has been removed.
