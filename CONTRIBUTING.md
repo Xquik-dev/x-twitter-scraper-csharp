@@ -156,11 +156,11 @@ Follow [SECURITY.md](SECURITY.md) for private reporting.
 ## Releases
 
 Push a matching `v<version>` tag on `main` to publish `XTwitterScraper` to NuGet.org.
-You can also run [Release](.github/workflows/release.yml) on the tag.
+You can also run [Release](.github/workflows/publish-nuget.yml) on `main` to run its tests without publishing.
 
-On NuGet.org, trust `Xquik-dev/x-twitter-scraper-csharp` and workflow `release.yml`.
+On NuGet.org, trust `Xquik-dev/x-twitter-scraper-csharp` and workflow `publish-nuget.yml`.
 Set the environment to `nuget`.
-Set the repository variable `NUGET_USER` to the NuGet username that owns the policy.
+The workflow signs in as `burakbayir`, the NuGet username that owns the policy.
 The `publish` job uses pure NuGet OIDC trusted publishing with `id-token: write` and no stored `NUGET_API_KEY` secret.
 
 ### Local releases

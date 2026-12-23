@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'Xquik-dev/x-twitter-scraper-csharp' && github.ref_type == 'tag' && github.event.deleted != true
+    if: github.repository == 'Xquik-dev/x-twitter-scraper-csharp' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main') && github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -34,7 +34,7 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           version=$(jq -er '."."' .release-please-manifest.json)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
-          [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+          [[ "$GITHUB_REF" == "refs/tags/v$version" || "$GITHUB_REF" == refs/heads/main ]]
           grep -Fq "<VersionPrefix>$version</VersionPrefix>" src/XTwitterScraper/XTwitterScraper.csproj
           echo "version=$version" >> "$GITHUB_OUTPUT"
           jq -er '"sdk=" + .sdk.version' global.json >> "$GITHUB_OUTPUT"
@@ -60,6 +60,7 @@ jobs:
 
   publish:
     needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     environment: nuget
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -77,13 +78,13 @@ jobs:
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: login
         with:
-          user: ${{ vars.NUGET_USER }}
+          user: burakbayir
 
       - name: Publish XTwitterScraper to NuGet
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          : "${NUGET_API_KEY:?Set NUGET_USER for NuGet Trusted Publishing.}"
+          : "${NUGET_API_KEY:?NuGet Trusted Publishing returned no key.}"
           dotnet nuget push "XTwitterScraper.$VERSION.nupkg" \
             --source https://api.nuget.org/v3/index.json --skip-duplicate
