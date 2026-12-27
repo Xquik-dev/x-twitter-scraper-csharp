@@ -15,30 +15,57 @@ namespace XTwitterScraper.Tests.Core;
 
 public class RequestOriginTest
 {
+    const string BaseUrl = "https://127.0.0.1:8443/api/";
+    const string DraftsUrl = "https://127.0.0.1:8443/drafts";
+
     [Theory]
-    [InlineData("http://127.0.0.1:8443/drafts")]
-    [InlineData("https://localhost:8443/drafts")]
-    [InlineData("https://127.0.0.1:8444/drafts")]
-    [InlineData("//localhost:8443/drafts")]
-    [InlineData("//127.0.0.1:8443/drafts")]
-    [InlineData("/drafts")]
-    public async Task RejectsUntrustedTargetsBeforeAddingHeadersOrSending(string target)
+    [InlineData(BaseUrl, "http://127.0.0.1:8443/drafts")]
+    [InlineData(BaseUrl, "https://localhost:8443/drafts")]
+    [InlineData(BaseUrl, "https://127.0.0.1:8444/drafts")]
+    [InlineData(BaseUrl, "//localhost:8443/drafts")]
+    [InlineData(BaseUrl, "//127.0.0.1:8443/drafts")]
+    [InlineData(BaseUrl, "/drafts")]
+    [InlineData(BaseUrl, null)]
+    [InlineData(BaseUrl, "https://user:pass@127.0.0.1:8443/drafts")]
+    [InlineData(BaseUrl, "https://attacker@127.0.0.1:8443/drafts")]
+    [InlineData(BaseUrl, "https://:secret@127.0.0.1:8443/drafts")]
+    [InlineData(BaseUrl, "https://@127.0.0.1:8443/drafts")]
+    [InlineData("https://user:pass@127.0.0.1:8443/api/", DraftsUrl)]
+    [InlineData("https://attacker@127.0.0.1:8443/api/", DraftsUrl)]
+    [InlineData("https://:secret@127.0.0.1:8443/api/", DraftsUrl)]
+    [InlineData("https://@127.0.0.1:8443/api/", DraftsUrl)]
+    [InlineData("ftp://127.0.0.1/api/", "ftp://127.0.0.1/drafts")]
+    [InlineData("file:///api/", "file:///drafts")]
+    public async Task RejectsUntrustedTargetsBeforeBuildingTheRequest(
+        string baseUrl,
+        string? target
+    )
     {
         using var handler = new RecordingHandler();
-        using var client = Client(handler, "https://127.0.0.1:8443/api/");
-        var parameters = new TargetParams(target);
+        using var client = Client(handler, baseUrl);
+        var parameters = new TargetParams(target) { Text = "test-draft" };
         var token = TestContext.Current.CancellationToken;
 
-        await Assert.ThrowsAsync<XTwitterScraperInvalidDataException>(() =>
-            client.Drafts.WithRawResponse.List(parameters, token)
+        var serviceError = await Assert.ThrowsAsync<XTwitterScraperInvalidDataException>(() =>
+            client.Drafts.WithRawResponse.Create(parameters, token)
         );
-        await Assert.ThrowsAsync<XTwitterScraperInvalidDataException>(() =>
+        var rawError = await Assert.ThrowsAsync<XTwitterScraperInvalidDataException>(() =>
             client.WithRawResponse.Execute(
-                new HttpRequest<DraftListParams> { Method = HttpMethod.Get, Params = parameters },
+                new HttpRequest<DraftCreateParams>
+                {
+                    Method = HttpMethod.Post,
+                    Params = parameters,
+                },
                 token
             )
         );
 
+        Assert.Equal(
+            "Request URI must match the configured base URL origin.",
+            serviceError.Message
+        );
+        Assert.Equal(serviceError.Message, rawError.Message);
+        Assert.False(parameters.BodyBuilt);
         Assert.False(parameters.HeadersAdded);
         Assert.Equal(0, handler.RequestCount);
     }
@@ -47,15 +74,19 @@ public class RequestOriginTest
     [InlineData("https://LOCALHOST/api/", "https://localhost:443/drafts")]
     [InlineData("https://bücher.test/api/", "https://xn--bcher-kva.test/drafts")]
     [InlineData("http://127.0.0.1:8080/api/", "http://127.0.0.1:8080/drafts")]
+    [InlineData(BaseUrl, "https://127.0.0.1:8443/@drafts?name=user@example.test")]
     public async Task AcceptsTheConfiguredOrigin(string baseUrl, string target)
     {
         using var handler = new RecordingHandler();
         using var client = Client(handler, baseUrl);
-        using var response = await client.Drafts.WithRawResponse.List(
-            new TargetParams(target),
+        var parameters = new TargetParams(target) { Text = "test-draft" };
+        using var response = await client.Drafts.WithRawResponse.Create(
+            parameters,
             TestContext.Current.CancellationToken
         );
 
+        Assert.True(parameters.BodyBuilt);
+        Assert.True(parameters.HeadersAdded);
         var sent = Assert.IsType<HttpRequestMessage>(response.RawMessage.RequestMessage);
         Assert.Equal(new Uri(target), sent.RequestUri);
         Assert.Equal("test-key", Assert.Single(sent.Headers.GetValues("x-api-key")));
@@ -72,11 +103,19 @@ public class RequestOriginTest
             HttpClient = new HttpClient(handler) { BaseAddress = new Uri("https://localhost/") },
         };
 
-    sealed record TargetParams(string Target) : DraftListParams
+    sealed record TargetParams(string? Target) : DraftCreateParams
     {
+        public bool BodyBuilt { get; private set; }
         public bool HeadersAdded { get; private set; }
 
-        public override Uri Url(ClientOptions options) => new(Target, UriKind.RelativeOrAbsolute);
+        public override Uri Url(ClientOptions options) =>
+            Target is null ? null! : new Uri(Target, UriKind.RelativeOrAbsolute);
+
+        internal override HttpContent? BodyContent()
+        {
+            BodyBuilt = true;
+            return base.BodyContent();
+        }
 
         internal override void AddHeadersToRequest(
             HttpRequestMessage request,
