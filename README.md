@@ -677,7 +677,9 @@ X (Twitter) API pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 
 Monthly plans are Starter at USD 20 (140,000 credits, USD 0.000143 per result, 4% savings), Pro at USD 99 (770,000 credits, USD 0.000129 per result, 14% savings), and Business at USD 199 (1,670,000 credits, USD 0.00012 per result, 20% savings).
 Unused monthly credits carry over, and PAYG top-up credits never expire.
 Live trend reads (`GET /x/trends`, `GET /trends`) cost 1 credit per request, however many trends they return.
-Tweets and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour (1-second checks for account and keyword monitors, 2 to 4 seconds for tweet monitors).
+Tweets and replies cost 30 credits plus 2 credits per started media MB, and DMs and standard writes cost 10 credits.
+Active monitors cost 30 credits per active monitor-hour.
+Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
 X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed.
 On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read.
 Empty searches, failed calls, retries, and filtered-out rows cost 0 credits (USD 0).
