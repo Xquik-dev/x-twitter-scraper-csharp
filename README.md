@@ -1,4 +1,4 @@
-# Twitter Scraper & X (Twitter) API C# .NET SDK by Xquik
+# Twitter scraper & X (Twitter) API C# .NET SDK by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -7,11 +7,11 @@ This C# X (Twitter) API SDK calls the Xquik X (Twitter) REST API.
 It is a typed .NET client for the Xquik X (Twitter) data API.
 
 Use this X (Twitter) API alternative for Twitter search and to scrape tweets and posts.
-Scrape profiles, export Twitter followers & receive X (Twitter) webhooks in .NET apps.
-Monitor X (Twitter) account updates & handle X (Twitter) webhook events.
+Scrape profiles, export Twitter followers, and receive X (Twitter) webhooks in .NET apps.
+Monitor X (Twitter) account updates and handle X (Twitter) webhook events.
 Async C# methods return typed models on .NET Standard 2.0 and .NET 8.
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
 Empty searches, failed requests, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
@@ -70,13 +70,13 @@ var paginatedTweets = await client.X.Tweets.Search(parameters);
 Console.WriteLine(paginatedTweets);
 ```
 
-Next, read the [C# SDK guide](https://docs.xquik.com/sdks/csharp-x-api-sdk), [REST API reference](https://docs.xquik.com/api-reference/overview) or [MCP guide](https://docs.xquik.com/mcp/overview).
+Next, read the [C# SDK guide](https://docs.xquik.com/sdks/csharp-x-api-sdk), [REST API reference](https://docs.xquik.com/api-reference/overview), or [MCP guide](https://docs.xquik.com/mcp/overview).
 
 ## Migrate from TwitterAPI.io in C#
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Migrate TwitterAPI.io or Tweetinvi .NET workloads to this typed C# X (Twitter) API SDK with the same `x-api-key` authentication model and `next_cursor` pagination.
-Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Xquik is the cheapest active TwitterAPI.io alternative regardless of rival list prices, at USD 0.00015 per unique, delivered, filter-matching result.
 Empty searches, failed requests, and filtered-out rows cost 0 credits.
 
 `client.X.Tweets.Search` accepts `Limit`, while timeline, follower, following, and reply reads such as `client.X.Users.RetrieveTweets`, `client.X.Users.RetrieveFollowers`, `client.X.Users.RetrieveFollowing`, and `client.X.Tweets.GetReplies` accept `PageSize`.
@@ -280,7 +280,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common Twitter search, scraper & X (Twitter) API tasks
+## Common Twitter search, scraper, and X (Twitter) API tasks
 
 | Task | REST route | Workflow note |
 | --- | --- | --- |
@@ -629,7 +629,7 @@ Console.WriteLine(paginatedTweets);
 
 ## Pricing & plans
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Empty searches, failed requests, duplicates, invalid input, estimates, exports, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
@@ -651,10 +651,9 @@ Each metered operation deducts from the same shared credit balance.
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts, tweets, and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
+| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account monitors check every second, keyword monitors check continuously, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, or filtered-out calls | 0 credits | USD 0 |
 
-On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
 
 ## Questions
@@ -795,8 +794,8 @@ Review the release notes before you upgrade between minor versions.
 
 ## Project policies
 
-Read [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md), [Security](SECURITY.md) & [Citation metadata](CITATION.cff).
+Read [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md), [Security](SECURITY.md), and [Citation metadata](CITATION.cff).
 See [OpenSSF evidence](OPENSSF.md) for verified controls and remaining blockers.
-Open an [issue](https://github.com/Xquik-dev/x-twitter-scraper-csharp/issues) for questions, bugs or suggestions.
+Open an [issue](https://github.com/Xquik-dev/x-twitter-scraper-csharp/issues) for questions, bugs, or suggestions.
 
 Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
