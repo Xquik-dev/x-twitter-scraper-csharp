@@ -13,8 +13,7 @@ public sealed class HttpRequest<P>
 
     public required P Params { get; init; }
 
-    public override string ToString() =>
-        string.Format("Method: {0}\n{1}", this.Method.ToString(), this.Params.ToString());
+    public override string ToString() => $"Method: {this.Method}";
 
     public override bool Equals(object? obj)
     {

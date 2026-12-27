@@ -32,8 +32,5 @@ public class XTwitterScraperApiException : XTwitterScraperException
 
     public required string ResponseBody { get; init; }
 
-    public override string Message
-    {
-        get { return string.Format("Status Code: {0}\n{1}", StatusCode, ResponseBody); }
-    }
+    public override string Message => $"Status Code: {StatusCode}";
 }
