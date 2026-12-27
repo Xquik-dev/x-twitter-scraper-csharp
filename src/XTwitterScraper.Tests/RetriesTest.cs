@@ -20,6 +20,14 @@ namespace XTwitterScraper.Tests;
 
 public class RetriesTest : TestBase
 {
+    static XTwitterScraperClient RetryClient(HttpMessageHandler handler, int maxRetries = 2) =>
+        new()
+        {
+            BaseUrl = "http://localhost",
+            HttpClient = new HttpClient(handler),
+            MaxRetries = maxRetries,
+        };
+
     record class BlankParams : ParamsBase
     {
         internal override void AddHeadersToRequest(
@@ -91,9 +99,7 @@ public class RetriesTest : TestBase
                 }
             );
 
-        var httpClient = new HttpClient(handlerMock.Object);
-
-        XTwitterScraperClient client = new() { HttpClient = httpClient, MaxRetries = 2 };
+        using var client = RetryClient(handlerMock.Object);
 
         var resp = await client.WithRawResponse.Execute(
             new HttpRequest<BlankParams> { Method = HttpMethod.Get, Params = new() },
@@ -151,9 +157,7 @@ public class RetriesTest : TestBase
                 }
             );
 
-        var httpClient = new HttpClient(handlerMock.Object);
-
-        XTwitterScraperClient client = new() { HttpClient = httpClient, MaxRetries = 2 };
+        using var client = RetryClient(handlerMock.Object);
 
         var resp = await client.WithRawResponse.Execute(
             new HttpRequest<BlankParams> { Method = HttpMethod.Get, Params = new() },
@@ -231,9 +235,7 @@ public class RetriesTest : TestBase
                 }
             );
 
-        var httpClient = new HttpClient(handlerMock.Object);
-
-        XTwitterScraperClient client = new() { HttpClient = httpClient, MaxRetries = 2 };
+        using var client = RetryClient(handlerMock.Object);
 
         var resp = await client.WithRawResponse.Execute(
             new HttpRequest<ParamsWithOverwrittenRetryHeader>
@@ -289,9 +291,7 @@ public class RetriesTest : TestBase
                 }
             );
 
-        var httpClient = new HttpClient(handlerMock.Object);
-
-        XTwitterScraperClient client = new() { HttpClient = httpClient, MaxRetries = 1 };
+        using var client = RetryClient(handlerMock.Object, maxRetries: 1);
 
         var resp = await client.WithRawResponse.Execute(
             new HttpRequest<BlankParams> { Method = HttpMethod.Get, Params = new() },
@@ -343,9 +343,7 @@ public class RetriesTest : TestBase
                 }
             );
 
-        var httpClient = new HttpClient(handlerMock.Object);
-
-        XTwitterScraperClient client = new() { HttpClient = httpClient, MaxRetries = 2 };
+        using var client = RetryClient(handlerMock.Object);
 
         var resp = await client.WithRawResponse.Execute(
             new HttpRequest<BlankParams> { Method = HttpMethod.Get, Params = new() },
@@ -408,8 +406,7 @@ public class RetriesTest : TestBase
                     Content = new StringContent("success"),
                 }
             );
-        using var httpClient = new HttpClient(handlerMock.Object);
-        using XTwitterScraperClient client = new() { HttpClient = httpClient, MaxRetries = 2 };
+        using var client = RetryClient(handlerMock.Object);
 
         await Assert.ThrowsAsync<XTwitterScraper5xxException>(() =>
             client.WithRawResponse.Execute(

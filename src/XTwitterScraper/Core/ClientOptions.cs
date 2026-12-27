@@ -42,6 +42,27 @@ public record struct ClientOptions()
             AutomaticDecompression = DecompressionMethods.Available,
         };
 
+    public override readonly string ToString() =>
+        $"{nameof(ClientOptions)} {{ MaxRetries = {MaxRetries}, Timeout = {Timeout}, ResponseValidation = {ResponseValidation} }}";
+
+    internal readonly bool HasSameOrigin(Uri? url) =>
+        url is { IsAbsoluteUri: true }
+        && url.Scheme is "http" or "https"
+        && Uri.TryCreate(this.BaseUrl, UriKind.Absolute, out var origin)
+        && url.Scheme == origin.Scheme
+        && url.Port == origin.Port
+        && HasNoUserInfo(url)
+        && HasNoUserInfo(origin)
+        && string.Equals(url.IdnHost, origin.IdnHost, StringComparison.OrdinalIgnoreCase);
+
+    static bool HasNoUserInfo(Uri uri) =>
+        string.IsNullOrEmpty(
+            uri.GetComponents(
+                UriComponents.UserInfo | UriComponents.KeepDelimiter,
+                UriFormat.Unescaped
+            )
+        );
+
     Lazy<string> _baseUrl = new(() =>
         Environment.GetEnvironmentVariable("X_TWITTER_SCRAPER_BASE_URL")
         ?? EnvironmentUrl.Production

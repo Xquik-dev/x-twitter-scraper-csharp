@@ -460,10 +460,15 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
     )
         where T : ParamsBase
     {
-        using HttpRequestMessage requestMessage = new(
-            request.Method,
-            request.Params.Url(this._options)
-        )
+        var url = request.Params.Url(this._options);
+        if (!this._options.HasSameOrigin(url))
+        {
+            throw new XTwitterScraperInvalidDataException(
+                "Request URI must match the configured base URL origin."
+            );
+        }
+
+        using HttpRequestMessage requestMessage = new(request.Method, url)
         {
             Content = request.Params.BodyContent(),
         };

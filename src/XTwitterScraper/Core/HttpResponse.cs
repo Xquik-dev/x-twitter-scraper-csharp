@@ -46,7 +46,7 @@ public class HttpResponse : IDisposable
         [NotNullWhen(true)] out IEnumerable<string>? values
     ) => RawMessage.Headers.TryGetValues(name, out values);
 
-    public sealed override string ToString() => this.RawMessage.ToString();
+    public sealed override string ToString() => $"StatusCode: {(int)this.StatusCode}";
 
     public override bool Equals(object? obj)
     {
