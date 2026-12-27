@@ -36,6 +36,7 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           [[ "$GITHUB_REF" == "refs/tags/v$version" || "$GITHUB_REF" == refs/heads/main ]]
           grep -Fq "<VersionPrefix>$version</VersionPrefix>" src/XTwitterScraper/XTwitterScraper.csproj
+          awk -v version="$version" '$1 == "##" && $2 == version { found = 1 } END { exit !found }' CHANGELOG.md
           echo "version=$version" >> "$GITHUB_OUTPUT"
           jq -er '"sdk=" + .sdk.version' global.json >> "$GITHUB_OUTPUT"
 
@@ -56,7 +57,7 @@ jobs:
           name: package
           path: packages/XTwitterScraper.${{ steps.release.outputs.version }}.nupkg
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   publish:
     needs: build
@@ -88,3 +89,61 @@ jobs:
           : "${NUGET_API_KEY:?NuGet Trusted Publishing returned no key.}"
           dotnet nuget push "XTwitterScraper.$VERSION.nupkg" \
             --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  release:
+    needs: publish
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+
+      - name: Upload the published package to a draft release
+        id: draft
+        shell: bash
+        run: |
+          version=${TAG#v}
+          package="XTwitterScraper.$version.nupkg"
+          draft=$(gh release list --limit 100 --json tagName,isDraft \
+            --jq '.[] | select(.tagName == env.TAG) | .isDraft')
+          if [[ "$draft" == false ]]; then
+            assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            grep -Fxq "$package" <<< "$assets" ||
+              { echo "Release $TAG is already published without $package." >&2; exit 1; }
+            echo "GitHub already has $package in release $TAG."
+            exit 0
+          fi
+          awk -v version="$version" '/^## / { if (found) exit; found = ($2 == version); next } found' \
+            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
+          if [[ -z "$draft" ]]; then
+            gh release create "$TAG" --verify-tag --draft --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$TAG" "$package" --clobber
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the draft asset before publishing the release
+        if: steps.draft.outputs.package != ''
+        env:
+          PACKAGE: ${{ steps.draft.outputs.package }}
+        shell: bash
+        run: |
+          sha256sum "$PACKAGE" > "$RUNNER_TEMP/expected"
+          gh release view "$TAG" --json isDraft,assets |
+            jq -er 'select(.isDraft) | .assets[] | (.digest | ltrimstr("sha256:")) + "  " + .name' \
+              > "$RUNNER_TEMP/uploaded"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/uploaded"
+          flags=(--latest)
+          if [[ "$TAG" == *-* ]]; then flags=(--prerelease --latest=false); fi
+          gh release edit "$TAG" --verify-tag --draft=false --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
