@@ -20,6 +20,7 @@ public class TweetTranslateResponseTest : TestBase
 
         Assert.NotNull(model);
         Assert.Null(model.Translation);
+        Assert.Equal("X returned no translation for this post.", model.Message);
         model.Validate();
     }
 }
