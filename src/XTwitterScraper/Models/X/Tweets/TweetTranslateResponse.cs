@@ -15,24 +15,46 @@ namespace XTwitterScraper.Models.X.Tweets;
 public sealed record class TweetTranslateResponse : JsonModel
 {
     /// <summary>
-    /// Holds X's translation of 1 tweet into the requested language. `entities` holds the links, mentions, and tags with their offsets in the translated text, and is empty when the text has none.
+    /// Null when X has no translation for the post or it is already in the requested language.
     /// </summary>
-    public required global::XTwitterScraper.Models.TweetTranslation Translation
+    public required global::XTwitterScraper.Models.TweetTranslation? Translation
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullClass<global::XTwitterScraper.Models.TweetTranslation>(
+            return this._rawData.GetNullableClass<global::XTwitterScraper.Models.TweetTranslation>(
                 "translation"
             );
         }
         init { this._rawData.Set("translation", value); }
     }
 
+    /// <summary>
+    /// Explains why this post returned a null translation.
+    /// </summary>
+    public string? Message
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("message");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("message", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
-        this.Translation.Validate();
+        this.Translation?.Validate();
+        _ = this.Message;
     }
 
     public TweetTranslateResponse() { }
