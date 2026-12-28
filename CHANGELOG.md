@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+* `TweetTranslateResponse.Translation` is now `TweetTranslation?` instead of `TweetTranslation`. X (Twitter) returns HTTP 200 with a null `translation` and an optional `message` when a post or tweet has no translation or is already in the requested language. Callers that treat nullable reference warnings as errors must handle `null` on `Translation`. Compiled callers keep linking.
+
+### Features
+
+* `TweetTranslateResponse` adds `Message`, a nullable `string?` property that explains why a post or tweet returned a null `Translation`. `TweetTranslateResponse.Validate()` now accepts a null `Translation` without throwing.
+* `LegacyErrorCode` and `Code` add `XVideoTooLong` for the `x_video_too_long` API error code.
+
+### Bug fixes
+
+* Request execution now validates each final HTTP or HTTPS request URI against `ClientOptions.BaseUrl` before serializing the request body or adding credentials. The check matches scheme, case-insensitive IDN host, and effective port, rejects embedded userinfo, and throws `XTwitterScraperInvalidDataException` on failure.
+* `ClientOptions.ToString()`, `HttpRequest<P>.ToString()`, `HttpResponse.ToString()`, and `XTwitterScraperApiException.Message` now omit URLs, credentials, headers, bodies, and server reason phrases. `ResponseBody` and the raw response accessors remain unchanged.
+
 ## 0.7.0 (2026-12-23)
 
 ### Breaking Changes
