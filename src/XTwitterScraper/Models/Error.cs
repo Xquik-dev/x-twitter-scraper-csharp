@@ -769,12 +769,12 @@ public enum LegacyErrorCode
     XTransientError,
     XUserLookupFailed,
     XVideoTooLarge,
-    XVideoTooLong,
     XWriteAmbiguous,
     XWriteFailed,
     TooManyIds,
     UnsupportedCursorParameter,
     XUsernameTaken,
+    XVideoTooLong,
 }
 
 sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
@@ -1456,12 +1456,12 @@ public enum Code
     XTransientError,
     XUserLookupFailed,
     XVideoTooLarge,
-    XVideoTooLong,
     XWriteAmbiguous,
     XWriteFailed,
     TooManyIds,
     UnsupportedCursorParameter,
     XUsernameTaken,
+    XVideoTooLong,
 }
 
 sealed class CodeConverter : JsonConverter<Code>
