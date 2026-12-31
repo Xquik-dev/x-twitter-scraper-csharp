@@ -13,7 +13,7 @@ using ServicesMonitors = XTwitterScraper.Services.Monitors;
 namespace XTwitterScraper.Services;
 
 /// <summary>
-/// X account monitoring with 1-second checks
+/// X account, keyword, and post monitoring
 ///
 /// <para>NOTE: Do not inherit from this type outside the SDK unless you're okay with
 /// breaking changes in non-major versions.</para>
@@ -36,10 +36,11 @@ public interface IMonitorService
     IKeywordService Keywords { get; }
 
     /// <summary>
-    /// Creates an account monitor. Monitors are unlimited. Active monitors check every
-    /// 1 second and cost 40 credits per hour. Events and webhook deliveries are
-    /// included. Creation requires available credits for the first hourly charge and
-    /// username lookup.
+    /// Creates an account monitor. Monitors are unlimited. Active account monitors
+    /// check every 1 to 3 seconds for accounts that posted within 2 hours and about
+    /// every 10 seconds for quieter accounts, and cost 40 credits per hour. Events and
+    /// webhook deliveries are included. Creation requires available credits for the
+    /// first hourly charge and username lookup.
     /// </summary>
     Task<Monitors::MonitorCreateResponse> Create(
         Monitors::MonitorCreateParams parameters,

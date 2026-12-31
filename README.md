@@ -15,8 +15,8 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of 
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
 Empty searches, failed requests, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
-Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
-Connected X accounts serve only posting and write actions.
+Public reads need no X developer account and no connected X account.
+Posting and other writes need a connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -251,14 +251,13 @@ For Claude Code, add this configuration to `.mcp.json`, then run `claude mcp log
 ```
 
 For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
-Codex CLI connects with `XQUIK_API_KEY` only, without OAuth 2.1.
 
 ```sh
 export XQUIK_API_KEY="xq_your_api_key_here"
 codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
 ```
 
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup (OAuth 2.1 or `XQUIK_API_KEY`).
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor, Windsurf, and Codex CLI setup (OAuth 2.1 or `XQUIK_API_KEY`).
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
 Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
 AI agents can file bugs or feature requests through MCP or `client.Support.Tickets.Create()` (`POST /api/v1/support/tickets`).
@@ -661,8 +660,8 @@ Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads and search run on Xquik's own infrastructure and need only an Xquik API key or prepaid guest wallet.
-Connected X accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, media uploads, and direct messages.
+No. Public reads need only an Xquik API key or a prepaid guest wallet.
+Posting and other writes need a connected X account.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
 ### Is this the official X API or an X (Twitter) API alternative?
@@ -678,9 +677,9 @@ Monthly plans are Starter at USD 20 (140,000 credits, USD 0.000143 per result, 4
 Unused monthly credits carry over, and PAYG top-up credits never expire.
 Live trend reads (`GET /x/trends`, `GET /trends`) cost 1 credit per request, however many trends they return.
 Tweets and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, active account and post monitors cost 40 credits per active monitor-hour, and active keyword monitors cost 60 credits per active monitor-hour.
-X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed.
+X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed and is refunded if sign-in fails.
 On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read.
-Empty searches, failed calls, retries, and filtered-out rows cost 0 credits (USD 0).
+Empty searches, failed calls, and filtered-out rows cost 0 credits (USD 0).
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
 
@@ -708,7 +707,7 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
 - X (Twitter) integrations for [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/x-twitter-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.

@@ -11,7 +11,7 @@ using XTwitterScraper.Models.Monitors.Keywords;
 namespace XTwitterScraper.Services.Monitors;
 
 /// <summary>
-/// X account monitoring with 1-second checks
+/// X keyword monitoring
 ///
 /// <para>NOTE: Do not inherit from this type outside the SDK unless you're okay with
 /// breaking changes in non-major versions.</para>
@@ -32,9 +32,10 @@ public interface IKeywordService
     IKeywordService WithOptions(Func<ClientOptions, ClientOptions> modifier);
 
     /// <summary>
-    /// Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check
-    /// every 1 second and cost 60 credits per hour. Events and webhook deliveries are
-    /// included. Creation requires available credits for the first hourly charge.
+    /// Creates a keyword monitor. Keyword monitors are unlimited. Keyword searches can
+    /// take an hour or more between checks, and active keyword monitors cost 60 credits
+    /// per hour. Events and webhook deliveries are included. Creation requires
+    /// available credits for the first hourly charge.
     /// </summary>
     Task<KeywordCreateResponse> Create(
         KeywordCreateParams parameters,

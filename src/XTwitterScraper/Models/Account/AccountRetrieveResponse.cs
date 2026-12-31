@@ -245,7 +245,7 @@ public sealed record class MonitorBilling : JsonModel
     }
 
     /// <summary>
-    /// Active monitors check every 1 second.
+    /// Target minimum check interval in seconds for active account monitors.
     /// </summary>
     public required long InstantCheckIntervalSeconds
     {
