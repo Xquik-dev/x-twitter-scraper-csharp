@@ -41,7 +41,7 @@ public interface IPostService
     );
 
     /// <summary>
-    /// Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion &amp; 6 metrics, for 30 credits an hour with events &amp; webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the credits of the first hour &amp; reads the post once.
+    /// Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion &amp; 6 metrics, for 40 credits an hour with events &amp; webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour &amp; reads the post once.
     /// </summary>
     Task<Models::PostMonitor> Create(
         Posts::PostCreateParams parameters,

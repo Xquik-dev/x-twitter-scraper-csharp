@@ -37,7 +37,7 @@ public interface IMonitorService
 
     /// <summary>
     /// Creates an account monitor. Monitors are unlimited. Active monitors check every
-    /// 1 second and cost 30 credits per hour. Events and webhook deliveries are
+    /// 1 second and cost 40 credits per hour. Events and webhook deliveries are
     /// included. Creation requires available credits for the first hourly charge and
     /// username lookup.
     /// </summary>
@@ -102,7 +102,7 @@ public interface IMonitorService
     ServicesMonitors::IPostService Posts { get; }
 
     /// <summary>
-    /// Creates the monitor if it does not exist, or updates it if it does. Send the same call twice &amp; you still have 1 monitor. A new monitor answers 201 &amp; an update answers 200. Both carry `created`, so you know which one ran. Creating needs the credits of the first hour, then costs 30 credits an hour. A stopped monitor turns back on &amp; counts as created. Updating is free &amp; replaces the event types. It changes the name only when you send one.
+    /// Creates the monitor if it does not exist, or updates it if it does. Send the same call twice &amp; you still have 1 monitor. A new monitor answers 201 &amp; an update answers 200. Both carry `created`, so you know which one ran. Creating needs the 40 credits of the first hour, then costs 40 credits an hour. A stopped monitor turns back on &amp; counts as created. Updating is free &amp; replaces the event types. It changes the name only when you send one.
     /// </summary>
     Task<Monitors::MonitorUpsertByUsernameResponse> UpsertByUsername(
         Monitors::MonitorUpsertByUsernameParams parameters,
