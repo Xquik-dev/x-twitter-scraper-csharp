@@ -648,7 +648,7 @@ Each metered operation deducts from the same shared credit balance.
 | Live trend reads (`GET /x/trends`, `GET /trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
-| Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
+| Direct messages, media uploads, and standard write actions | 10 credits per completed write. Each fresh X sign-in costs 10 credits, up to 2 sign-ins per write. Xquik refunds a failed sign-in, while a completed sign-in stays charged in `billing.signInCredits` even if X refuses the write. | USD 0.0015 |
 | Posts, tweets, and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
 | Active account, post, or tweet monitor | 40 credits per active monitor-hour. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts. Post monitors check every 2 to 4 seconds. Webhooks are included. | USD 0.006 per hour |
 | Active keyword monitor | 60 credits per active monitor-hour. Keyword searches can take an hour or more between checks. Webhooks are included. | USD 0.009 per hour |
@@ -677,7 +677,7 @@ Monthly plans are Starter at USD 20 (140,000 credits, USD 0.000143 per result, 4
 Unused monthly credits carry over, and PAYG top-up credits never expire.
 Live trend reads (`GET /x/trends`, `GET /trends`) cost 1 credit per request, however many trends they return.
 Tweets and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, active account and post monitors cost 40 credits per active monitor-hour, and active keyword monitors cost 60 credits per active monitor-hour.
-X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed and is refunded if sign-in fails.
+X Articles cost 5 credits, and analyzed posts cost 2 credits. A write can require up to 2 fresh X sign-ins at 10 credits each. Xquik refunds a failed sign-in, while a completed sign-in stays charged in `billing.signInCredits` even if X refuses the write.
 On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read.
 Empty searches, failed calls, and filtered-out rows cost 0 credits (USD 0).
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
