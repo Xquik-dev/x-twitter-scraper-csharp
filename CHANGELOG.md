@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Automatically generate a plain 36-character lowercase UUID v4 `Idempotency-Key` header on non-GET/HEAD/OPTIONS/TRACE requests when omitted, reused across automatic retries while preserving any caller-supplied key.
+
 ## 0.8.0 (2026-12-28)
 
 [Compare v0.7.0...v0.8.0](https://github.com/Xquik-dev/x-twitter-scraper-csharp/compare/v0.7.0...v0.8.0).

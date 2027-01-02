@@ -396,6 +396,12 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
         get { return _guestWallets.Value; }
     }
 
+    static bool IsIdempotentSafeMethod(HttpMethod method) =>
+        method == HttpMethod.Get
+        || method == HttpMethod.Head
+        || method == HttpMethod.Options
+        || method == HttpMethod.Trace;
+
     /// <inheritdoc/>
     public async Task<HttpResponse> Execute<T>(
         HttpRequest<T> request,
@@ -406,13 +412,16 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
         var maxRetries = request.Params.BodyCanRetry()
             ? this.MaxRetries ?? ClientOptions.DefaultMaxRetries
             : 0;
+        var idempotencyKey = IsIdempotentSafeMethod(request.Method)
+            ? null
+            : Guid.NewGuid().ToString("D");
         var retries = 0;
         while (true)
         {
             HttpResponse? response = null;
             try
             {
-                response = await ExecuteOnce(request, retries, cancellationToken)
+                response = await ExecuteOnce(request, retries, idempotencyKey, cancellationToken)
                     .ConfigureAwait(false);
             }
             catch (Exception e)
@@ -456,6 +465,7 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
     async Task<HttpResponse> ExecuteOnce<T>(
         HttpRequest<T> request,
         int retryCount,
+        string? idempotencyKey,
         CancellationToken cancellationToken = default
     )
         where T : ParamsBase
@@ -473,6 +483,10 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
             Content = request.Params.BodyContent(),
         };
         request.Params.AddHeadersToRequest(requestMessage, this._options);
+        if (idempotencyKey != null && !requestMessage.Headers.Contains("Idempotency-Key"))
+        {
+            requestMessage.Headers.Add("Idempotency-Key", idempotencyKey);
+        }
         if (!requestMessage.Headers.Contains("x-stainless-retry-count"))
         {
             requestMessage.Headers.Add("x-stainless-retry-count", retryCount.ToString());
