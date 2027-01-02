@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -51,7 +52,7 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         var sb = new StringBuilder(hash.Length * 2);
         foreach (var b in hash)
         {
-            sb.Append(b.ToString("x2"));
+            sb.Append(b.ToString("x2", CultureInfo.InvariantCulture));
         }
         return sb.ToString();
     }
@@ -67,9 +68,7 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         Assert.Equal(HttpStatusCode.PaymentRequired, paymentEx.StatusCode);
         Assert.Contains("no_credits", paymentEx.ResponseBody, StringComparison.Ordinal);
 
-        var withInner = new XTwitterScraperPaymentRequiredException(
-            new HttpRequestException("boom")
-        );
+        var withInner = new XTwitterScraperPaymentRequiredException(new HttpRequestException("boom"));
         Assert.NotNull(withInner.InnerException);
     }
 
@@ -531,6 +530,29 @@ public class OpenApiParityAndErgonomicsTest : TestBase
             AffiliatesHighlightedLabel = new(),
         };
         target.Validate();
+
+        var tweetBilling = new Models.X.Tweets.Billing
+        {
+            Status = Models.X.Tweets.Status.Charged,
+            Charged = true,
+            PlannedCredits = "30",
+            ChargedCredits = "40",
+            SignInCredits = "10",
+        };
+        tweetBilling.Validate();
+
+        var tweetTarget = new Models.X.Tweets.Target
+        {
+            Type = Models.X.Tweets.TargetType.User,
+            ID = "1",
+            Username = "alice",
+            Name = "Alice",
+            ProfilePicture = "https://example.com/a.jpg",
+            IsBlueVerified = true,
+            VerifiedType = "Business",
+            AffiliatesHighlightedLabel = new(),
+        };
+        tweetTarget.Validate();
 
         var follower = JsonSerializer.Deserialize<AuditedFollower>(
             """{"class":"active","followers":10,"following":5,"id":"1","likes":0,"name":"A","position":1,"posts":1,"score":10,"signals":[],"userName":"a","unknownCounts":["followers","following","likes","posts"]}""",
