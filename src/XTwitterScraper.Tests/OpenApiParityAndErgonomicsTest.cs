@@ -46,6 +46,18 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         }
     }
 
+    static bool HasQueryPart(Uri uri, string part)
+    {
+        foreach (var segment in uri.Query.TrimStart('?').Split('&'))
+        {
+            if (string.Equals(segment, part, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static string ComputeHmacHex(string secret, string data)
     {
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
@@ -250,28 +262,28 @@ public class OpenApiParityAndErgonomicsTest : TestBase
             .ReturnsAsync(
                 (HttpRequestMessage req, CancellationToken _) =>
                 {
-                    var uri = req.RequestUri!.ToString();
+                    var path = req.RequestUri!.AbsolutePath;
                     string json;
-                    if (uri.IndexOf("/events", StringComparison.Ordinal) >= 0)
+                    if (path.EndsWith("/events", StringComparison.Ordinal))
                     {
-                        var page2 = uri.IndexOf("cursor=e2", StringComparison.Ordinal) >= 0;
+                        var page2 = HasQueryPart(req.RequestUri, "cursor=e2");
                         json = page2
                             ? """{"events":[{"id":"ev2","data":{},"monitorId":"m1","monitorType":"account","occurredAt":"2027-01-01T00:00:00Z","type":"tweet.new"}],"hasMore":false}"""
                             : """{"events":[{"id":"ev1","data":{},"monitorId":"m1","monitorType":"account","occurredAt":"2027-01-01T00:00:00Z","type":"tweet.new"}],"hasMore":true,"nextCursor":"e2"}""";
                     }
                     else if (
-                        uri.IndexOf("/followers", StringComparison.Ordinal) >= 0
-                        || uri.IndexOf("/following", StringComparison.Ordinal) >= 0
+                        path.EndsWith("/followers", StringComparison.Ordinal)
+                        || path.EndsWith("/following", StringComparison.Ordinal)
                     )
                     {
-                        var page2 = uri.IndexOf("cursor=u2", StringComparison.Ordinal) >= 0;
+                        var page2 = HasQueryPart(req.RequestUri, "cursor=u2");
                         json = page2
                             ? """{"users":[{"id":"2","username":"bob","name":"Bob"}],"has_next_page":false,"next_cursor":""}"""
                             : """{"users":[{"id":"1","username":"alice","name":"Alice"}],"has_next_page":true,"next_cursor":"u2"}""";
                     }
                     else
                     {
-                        var page2 = uri.IndexOf("cursor=t2", StringComparison.Ordinal) >= 0;
+                        var page2 = HasQueryPart(req.RequestUri, "cursor=t2");
                         json = page2
                             ? """{"tweets":[{"id":"20","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"second","viewCount":5}],"has_next_page":true,"next_cursor":"t2"}"""
                             : """{"tweets":[{"id":"10","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"first","viewCount":5}],"has_next_page":true,"next_cursor":"t2","complete":false}""";
