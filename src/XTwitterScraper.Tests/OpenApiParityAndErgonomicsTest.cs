@@ -574,7 +574,7 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         tweetTarget.Validate();
 
         var follower = JsonSerializer.Deserialize<AuditedFollower>(
-            """{"class":"active","followers":10,"following":5,"id":"1","likes":0,"name":"A","position":1,"posts":1,"score":10,"signals":[],"userName":"a","unknownCounts":["followers","following","likes","posts"]}""",
+            """{"class":"likelyReal","followers":10,"following":5,"id":"1","likes":0,"name":"A","position":1,"posts":1,"score":10,"signals":[],"userName":"a","unknownCounts":["followers","following","likes","posts"]}""",
             ModelBase.SerializerOptions
         );
         Assert.NotNull(follower);
