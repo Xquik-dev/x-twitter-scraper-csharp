@@ -254,7 +254,8 @@ public class OpenApiParityAndErgonomicsTest : TestBase
                     string json;
                     if (uri.IndexOf("/events", StringComparison.Ordinal) >= 0)
                     {
-                        json = uri.IndexOf("cursor=e2", StringComparison.Ordinal) >= 0
+                        var page2 = uri.IndexOf("cursor=e2", StringComparison.Ordinal) >= 0;
+                        json = page2
                             ? """{"events":[{"id":"ev2","data":{},"monitorId":"m1","monitorType":"account","occurredAt":"2027-01-01T00:00:00Z","type":"tweet.new"}],"hasMore":false}"""
                             : """{"events":[{"id":"ev1","data":{},"monitorId":"m1","monitorType":"account","occurredAt":"2027-01-01T00:00:00Z","type":"tweet.new"}],"hasMore":true,"nextCursor":"e2"}""";
                     }
@@ -263,13 +264,15 @@ public class OpenApiParityAndErgonomicsTest : TestBase
                         || uri.IndexOf("/following", StringComparison.Ordinal) >= 0
                     )
                     {
-                        json = uri.IndexOf("cursor=u2", StringComparison.Ordinal) >= 0
+                        var page2 = uri.IndexOf("cursor=u2", StringComparison.Ordinal) >= 0;
+                        json = page2
                             ? """{"users":[{"id":"2","username":"bob","name":"Bob"}],"has_next_page":false,"next_cursor":""}"""
                             : """{"users":[{"id":"1","username":"alice","name":"Alice"}],"has_next_page":true,"next_cursor":"u2"}""";
                     }
                     else
                     {
-                        json = uri.IndexOf("cursor=t2", StringComparison.Ordinal) >= 0
+                        var page2 = uri.IndexOf("cursor=t2", StringComparison.Ordinal) >= 0;
+                        json = page2
                             ? """{"tweets":[{"id":"20","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"second","viewCount":5}],"has_next_page":true,"next_cursor":"t2"}"""
                             : """{"tweets":[{"id":"10","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"first","viewCount":5}],"has_next_page":true,"next_cursor":"t2","complete":false}""";
                     }
