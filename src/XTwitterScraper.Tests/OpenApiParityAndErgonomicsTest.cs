@@ -68,7 +68,9 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         Assert.Equal(HttpStatusCode.PaymentRequired, paymentEx.StatusCode);
         Assert.Contains("no_credits", paymentEx.ResponseBody, StringComparison.Ordinal);
 
-        var withInner = new XTwitterScraperPaymentRequiredException(new HttpRequestException("boom"));
+        var withInner = new XTwitterScraperPaymentRequiredException(
+            new HttpRequestException("boom")
+        );
         Assert.NotNull(withInner.InnerException);
     }
 

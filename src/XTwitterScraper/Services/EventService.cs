@@ -124,9 +124,7 @@ public sealed class EventService : IEventService
         [EnumeratorCancellation] CancellationToken cancellationToken = default
     )
     {
-        using var response = await this
-            .Stream(parameters, cancellationToken)
-            .ConfigureAwait(false);
+        using var response = await this.Stream(parameters, cancellationToken).ConfigureAwait(false);
         using var stream = await response.ReadAsStream(cancellationToken).ConfigureAwait(false);
         await foreach (
             var frame in SseParser.ParseAsync(stream, cancellationToken).ConfigureAwait(false)
