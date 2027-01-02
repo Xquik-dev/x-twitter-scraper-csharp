@@ -1595,6 +1595,30 @@ public sealed record class TweetAuthor : JsonModel
         }
     }
 
+    /// <summary>
+    /// Field names Xquik could not return for this profile.
+    /// </summary>
+    public IReadOnlyList<string>? FailedFields
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("failedFields");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<string>?>(
+                "failedFields",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -1679,6 +1703,7 @@ public sealed record class TweetAuthor : JsonModel
         {
             item.Validate();
         }
+        _ = this.FailedFields;
     }
 
     public TweetAuthor() { }

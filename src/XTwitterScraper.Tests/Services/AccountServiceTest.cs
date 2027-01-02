@@ -20,6 +20,16 @@ public class AccountServiceTest : TestBase
     }
 
     [Fact]
+    public async Task ClearXIdentity_Works()
+    {
+        var response = await this.client.Account.ClearXIdentity(
+            new(),
+            TestContext.Current.CancellationToken
+        );
+        Assert.NotNull(response);
+    }
+
+    [Fact]
     public async Task SetXUsername_Works()
     {
         var response = await this.client.Account.SetXUsername(

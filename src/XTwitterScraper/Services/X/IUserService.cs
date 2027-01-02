@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using XTwitterScraper.Core;
@@ -89,6 +90,14 @@ public interface IUserService
     );
 
     /// <summary>
+    /// Lazily auto-paginates followers of a user across cursor pages.
+    /// </summary>
+    IAsyncEnumerable<UserProfile> RetrieveFollowersAutoPaginate(
+        UserRetrieveFollowersParams parameters,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// List mutual followers between you and a user
     /// </summary>
     Task<PaginatedUsers> RetrieveFollowersYouKnow(
@@ -115,6 +124,14 @@ public interface IUserService
     Task<PaginatedUsers> RetrieveFollowing(
         string id,
         UserRetrieveFollowingParams? parameters = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Lazily auto-paginates accounts a user follows across cursor pages.
+    /// </summary>
+    IAsyncEnumerable<UserProfile> RetrieveFollowingAutoPaginate(
+        UserRetrieveFollowingParams parameters,
         CancellationToken cancellationToken = default
     );
 
@@ -198,6 +215,14 @@ public interface IUserService
     Task<PaginatedTweets> RetrieveTweets(
         string id,
         UserRetrieveTweetsParams? parameters = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Lazily auto-paginates tweets posted by a user across cursor pages.
+    /// </summary>
+    IAsyncEnumerable<SearchTweet> RetrieveTweetsAutoPaginate(
+        UserRetrieveTweetsParams parameters,
         CancellationToken cancellationToken = default
     );
 

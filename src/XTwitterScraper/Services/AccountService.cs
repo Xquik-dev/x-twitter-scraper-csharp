@@ -50,6 +50,18 @@ public sealed class AccountService : IAccountService
     }
 
     /// <inheritdoc/>
+    public async Task<AccountClearXIdentityResponse> ClearXIdentity(
+        AccountClearXIdentityParams? parameters = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var response = await this
+            .WithRawResponse.ClearXIdentity(parameters, cancellationToken)
+            .ConfigureAwait(false);
+        return await response.Deserialize(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
     public async Task<AccountSetXUsernameResponse> SetXUsername(
         AccountSetXUsernameParams parameters,
         CancellationToken cancellationToken = default
@@ -116,6 +128,36 @@ public sealed class AccountServiceWithRawResponse : IAccountServiceWithRawRespon
                     account.Validate();
                 }
                 return account;
+            }
+        );
+    }
+
+    /// <inheritdoc/>
+    public async Task<HttpResponse<AccountClearXIdentityResponse>> ClearXIdentity(
+        AccountClearXIdentityParams? parameters = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        parameters ??= new();
+
+        HttpRequest<AccountClearXIdentityParams> request = new()
+        {
+            Method = HttpMethod.Delete,
+            Params = parameters,
+        };
+        var response = await this._client.Execute(request, cancellationToken).ConfigureAwait(false);
+        return new(
+            response,
+            async (token) =>
+            {
+                var deserializedResponse = await response
+                    .Deserialize<AccountClearXIdentityResponse>(token)
+                    .ConfigureAwait(false);
+                if (this._client.ResponseValidation)
+                {
+                    deserializedResponse.Validate();
+                }
+                return deserializedResponse;
             }
         );
     }

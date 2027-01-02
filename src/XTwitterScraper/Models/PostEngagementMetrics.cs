@@ -15,79 +15,79 @@ namespace XTwitterScraper.Models;
 public sealed record class PostEngagementMetrics : JsonModel
 {
     /// <summary>
-    /// Likes.
+    /// Likes. Null when unavailable.
     /// </summary>
-    public required double Likes
+    public required double? Likes
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("likes");
+            return this._rawData.GetNullableStruct<double>("likes");
         }
         init { this._rawData.Set("likes", value); }
     }
 
     /// <summary>
-    /// Replies.
+    /// Replies. Null when unavailable.
     /// </summary>
-    public required double Replies
+    public required double? Replies
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("replies");
+            return this._rawData.GetNullableStruct<double>("replies");
         }
         init { this._rawData.Set("replies", value); }
     }
 
     /// <summary>
-    /// Reposts.
+    /// Reposts. Null when unavailable.
     /// </summary>
-    public required double Reposts
+    public required double? Reposts
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("reposts");
+            return this._rawData.GetNullableStruct<double>("reposts");
         }
         init { this._rawData.Set("reposts", value); }
     }
 
     /// <summary>
-    /// Quotes.
+    /// Quotes. Null when unavailable.
     /// </summary>
-    public required double Quotes
+    public required double? Quotes
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("quotes");
+            return this._rawData.GetNullableStruct<double>("quotes");
         }
         init { this._rawData.Set("quotes", value); }
     }
 
     /// <summary>
-    /// Bookmarks.
+    /// Bookmarks. Null when unavailable.
     /// </summary>
-    public required double Bookmarks
+    public required double? Bookmarks
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("bookmarks");
+            return this._rawData.GetNullableStruct<double>("bookmarks");
         }
         init { this._rawData.Set("bookmarks", value); }
     }
 
     /// <summary>
-    /// Views.
+    /// Views. Null when unavailable, including on older posts.
     /// </summary>
-    public required double Views
+    public required double? Views
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("views");
+            return this._rawData.GetNullableStruct<double>("views");
         }
         init { this._rawData.Set("views", value); }
     }

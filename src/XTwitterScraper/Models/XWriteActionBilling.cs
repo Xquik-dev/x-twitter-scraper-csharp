@@ -110,6 +110,27 @@ public sealed record class XWriteActionBilling : JsonModel
         init { this._rawData.Set("chargedCredits", value); }
     }
 
+    /// <summary>
+    /// Credits charged for successful X sign-ins before the write, 10 for 1 sign-in or 20 for 2.
+    /// </summary>
+    public string? SignInCredits
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("signInCredits");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("signInCredits", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -117,6 +138,7 @@ public sealed record class XWriteActionBilling : JsonModel
         _ = this.Charged;
         _ = this.PlannedCredits;
         _ = this.ChargedCredits;
+        _ = this.SignInCredits;
     }
 
     public XWriteActionBilling() { }

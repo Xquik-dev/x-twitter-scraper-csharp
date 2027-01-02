@@ -775,6 +775,10 @@ public enum LegacyErrorCode
     UnsupportedCursorParameter,
     XUsernameTaken,
     XVideoTooLong,
+    WindowUnread,
+    XDmEncryptionRequired,
+    XDmPasscodeRequired,
+    XNoFreeConnection,
 }
 
 sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
@@ -965,6 +969,10 @@ sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
             "too_many_ids" => LegacyErrorCode.TooManyIds,
             "unsupported_cursor_parameter" => LegacyErrorCode.UnsupportedCursorParameter,
             "x_username_taken" => LegacyErrorCode.XUsernameTaken,
+            "window_unread" => LegacyErrorCode.WindowUnread,
+            "x_dm_encryption_required" => LegacyErrorCode.XDmEncryptionRequired,
+            "x_dm_passcode_required" => LegacyErrorCode.XDmPasscodeRequired,
+            "x_no_free_connection" => LegacyErrorCode.XNoFreeConnection,
             _ => (LegacyErrorCode)(-1),
         };
     }
@@ -1157,6 +1165,10 @@ sealed class LegacyErrorCodeConverter : JsonConverter<LegacyErrorCode>
                 LegacyErrorCode.TooManyIds => "too_many_ids",
                 LegacyErrorCode.UnsupportedCursorParameter => "unsupported_cursor_parameter",
                 LegacyErrorCode.XUsernameTaken => "x_username_taken",
+                LegacyErrorCode.WindowUnread => "window_unread",
+                LegacyErrorCode.XDmEncryptionRequired => "x_dm_encryption_required",
+                LegacyErrorCode.XDmPasscodeRequired => "x_dm_passcode_required",
+                LegacyErrorCode.XNoFreeConnection => "x_no_free_connection",
                 _ => throw new XTwitterScraperInvalidDataException(
                     string.Format("Invalid value '{0}' in {1}", value, nameof(value))
                 ),
@@ -1237,6 +1249,24 @@ public sealed record class StructuredError : JsonModel
         }
     }
 
+    public long? RetryAfter
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<long>("retry_after");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("retry_after", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -1245,6 +1275,7 @@ public sealed record class StructuredError : JsonModel
         this.Type.Validate();
         _ = this.Reason;
         _ = this.NextStep;
+        _ = this.RetryAfter;
     }
 
     public StructuredError() { }
@@ -1462,6 +1493,10 @@ public enum Code
     UnsupportedCursorParameter,
     XUsernameTaken,
     XVideoTooLong,
+    WindowUnread,
+    XDmEncryptionRequired,
+    XDmPasscodeRequired,
+    XNoFreeConnection,
 }
 
 sealed class CodeConverter : JsonConverter<Code>
@@ -1651,6 +1686,10 @@ sealed class CodeConverter : JsonConverter<Code>
             "too_many_ids" => Code.TooManyIds,
             "unsupported_cursor_parameter" => Code.UnsupportedCursorParameter,
             "x_username_taken" => Code.XUsernameTaken,
+            "window_unread" => Code.WindowUnread,
+            "x_dm_encryption_required" => Code.XDmEncryptionRequired,
+            "x_dm_passcode_required" => Code.XDmPasscodeRequired,
+            "x_no_free_connection" => Code.XNoFreeConnection,
             _ => (Code)(-1),
         };
     }
@@ -1838,6 +1877,10 @@ sealed class CodeConverter : JsonConverter<Code>
                 Code.TooManyIds => "too_many_ids",
                 Code.UnsupportedCursorParameter => "unsupported_cursor_parameter",
                 Code.XUsernameTaken => "x_username_taken",
+                Code.WindowUnread => "window_unread",
+                Code.XDmEncryptionRequired => "x_dm_encryption_required",
+                Code.XDmPasscodeRequired => "x_dm_passcode_required",
+                Code.XNoFreeConnection => "x_no_free_connection",
                 _ => throw new XTwitterScraperInvalidDataException(
                     string.Format("Invalid value '{0}' in {1}", value, nameof(value))
                 ),

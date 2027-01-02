@@ -44,6 +44,12 @@ public interface IXTwitterScraperClient : IDisposable
     /// </summary>
     string? BearerToken { get; init; }
 
+    /// <inheritdoc cref="ClientOptions.PaymentHandler" />
+    IPaymentHandler? PaymentHandler { get; init; }
+
+    /// <inheritdoc cref="ClientOptions.MaxUsdPerCall" />
+    decimal? MaxUsdPerCall { get; init; }
+
     /// <summary>
     /// Returns a view of this service that provides access to raw HTTP responses
     /// for each method.
@@ -118,6 +124,12 @@ public interface IXTwitterScraperClientWithRawResponse : IDisposable
     /// OAuth 2.1 access token
     /// </summary>
     string? BearerToken { get; init; }
+
+    /// <inheritdoc cref="ClientOptions.PaymentHandler" />
+    IPaymentHandler? PaymentHandler { get; init; }
+
+    /// <inheritdoc cref="ClientOptions.MaxUsdPerCall" />
+    decimal? MaxUsdPerCall { get; init; }
 
     /// <summary>
     /// Returns a view of this service with the given option modifications applied.

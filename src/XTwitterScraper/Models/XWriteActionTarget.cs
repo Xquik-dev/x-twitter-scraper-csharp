@@ -82,11 +82,125 @@ public sealed record class XWriteActionTarget : JsonModel
         init { this._rawData.Set("id", value); }
     }
 
+    public string? Username
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("username");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("username", value);
+        }
+    }
+
+    public string? Name
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("name");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("name", value);
+        }
+    }
+
+    public string? ProfilePicture
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("profilePicture");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("profilePicture", value);
+        }
+    }
+
+    public bool? IsBlueVerified
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("isBlueVerified");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("isBlueVerified", value);
+        }
+    }
+
+    public string? VerifiedType
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("verifiedType");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("verifiedType", value);
+        }
+    }
+
+    public UserAffiliateLabel? AffiliatesHighlightedLabel
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<UserAffiliateLabel>("affiliatesHighlightedLabel");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("affiliatesHighlightedLabel", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
         this.Type.Validate();
         _ = this.ID;
+        _ = this.Username;
+        _ = this.Name;
+        _ = this.ProfilePicture;
+        _ = this.IsBlueVerified;
+        _ = this.VerifiedType;
+        this.AffiliatesHighlightedLabel?.Validate();
     }
 
     public XWriteActionTarget() { }

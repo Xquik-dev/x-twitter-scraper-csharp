@@ -3,7 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using XTwitterScraper.Core;
@@ -76,12 +79,68 @@ public sealed class EventService : IEventService
     }
 
     /// <inheritdoc/>
+    public IAsyncEnumerable<Event> ListAutoPaginate(
+        EventListParams? parameters = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var baseParams = parameters ?? new();
+
+        async Task<CursorPage<Event>> FetchPage(
+            EventListParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.List(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<Event>(
+                page.Events,
+                page.HasMore,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(baseParams, baseParams.Cursor, ct),
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
     public Task<HttpResponse> Stream(
         Events::EventStreamParams? parameters = null,
         CancellationToken cancellationToken = default
     )
     {
         return this.WithRawResponse.Stream(parameters, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async IAsyncEnumerable<Event> StreamEvents(
+        Events::EventStreamParams? parameters = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default
+    )
+    {
+        using var response = await this
+            .Stream(parameters, cancellationToken)
+            .ConfigureAwait(false);
+        using var stream = await response.ReadAsStream(cancellationToken).ConfigureAwait(false);
+        await foreach (
+            var frame in SseParser.ParseAsync(stream, cancellationToken).ConfigureAwait(false)
+        )
+        {
+            var ev =
+                JsonSerializer.Deserialize<Event>(frame.Data, ModelBase.SerializerOptions)
+                ?? throw new XTwitterScraperInvalidDataException("SSE event cannot be null");
+            if (this._client.ResponseValidation)
+            {
+                ev.Validate();
+            }
+            yield return ev;
+        }
     }
 }
 

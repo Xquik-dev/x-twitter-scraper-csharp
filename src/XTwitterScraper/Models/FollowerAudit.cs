@@ -351,6 +351,32 @@ public sealed record class FollowerAuditSignals : JsonModel
         init { this._rawData.Set("points", value); }
     }
 
+    /// <summary>
+    /// Counts this signal needs that X sent for none of the followers read.
+    /// </summary>
+    public IReadOnlyList<ApiEnum<string, FollowerAuditSignalsUnknownCount>>? UnknownCounts
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<
+                ImmutableArray<ApiEnum<string, FollowerAuditSignalsUnknownCount>>
+            >("unknownCounts");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<ApiEnum<string, FollowerAuditSignalsUnknownCount>>?>(
+                "unknownCounts",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -358,6 +384,10 @@ public sealed record class FollowerAuditSignals : JsonModel
         _ = this.ID;
         _ = this.Percent;
         _ = this.Points;
+        foreach (var item in this.UnknownCounts ?? [])
+        {
+            item.Validate();
+        }
     }
 
     public FollowerAuditSignals() { }
@@ -399,6 +429,60 @@ class FollowerAuditSignalsFromRaw : IFromRawJson<FollowerAuditSignals>
     public FollowerAuditSignals FromRawUnchecked(
         IReadOnlyDictionary<string, JsonElement> rawData
     ) => FollowerAuditSignals.FromRawUnchecked(rawData);
+}
+
+[JsonConverter(typeof(FollowerAuditSignalsUnknownCountConverter))]
+public enum FollowerAuditSignalsUnknownCount
+{
+    Followers,
+    Following,
+    Likes,
+    Listed,
+    Posts,
+}
+
+sealed class FollowerAuditSignalsUnknownCountConverter
+    : JsonConverter<FollowerAuditSignalsUnknownCount>
+{
+    public override FollowerAuditSignalsUnknownCount Read(
+        ref Utf8JsonReader reader,
+        global::System.Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        return JsonSerializer.Deserialize<string>(ref reader, options) switch
+        {
+            "followers" => FollowerAuditSignalsUnknownCount.Followers,
+            "following" => FollowerAuditSignalsUnknownCount.Following,
+            "likes" => FollowerAuditSignalsUnknownCount.Likes,
+            "listed" => FollowerAuditSignalsUnknownCount.Listed,
+            "posts" => FollowerAuditSignalsUnknownCount.Posts,
+            _ => (FollowerAuditSignalsUnknownCount)(-1),
+        };
+    }
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        FollowerAuditSignalsUnknownCount value,
+        JsonSerializerOptions options
+    )
+    {
+        JsonSerializer.Serialize(
+            writer,
+            value switch
+            {
+                FollowerAuditSignalsUnknownCount.Followers => "followers",
+                FollowerAuditSignalsUnknownCount.Following => "following",
+                FollowerAuditSignalsUnknownCount.Likes => "likes",
+                FollowerAuditSignalsUnknownCount.Listed => "listed",
+                FollowerAuditSignalsUnknownCount.Posts => "posts",
+                _ => throw new XTwitterScraperInvalidDataException(
+                    string.Format("Invalid value '{0}' in {1}", value, nameof(value))
+                ),
+            },
+            options
+        );
+    }
 }
 
 [JsonConverter(

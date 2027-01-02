@@ -144,4 +144,14 @@ public record struct ClientOptions()
         readonly get { return _bearerToken.Value; }
         set { _bearerToken = new(() => value); }
     }
+
+    /// <summary>
+    /// Optional pluggable payment handler invoked on HTTP 402 Payment Required challenges (x402 or MPP).
+    /// </summary>
+    public IPaymentHandler? PaymentHandler { get; set; } = null;
+
+    /// <summary>
+    /// Optional maximum USD spend limit forwarded to <see cref="PaymentHandler"/> on each call.
+    /// </summary>
+    public decimal? MaxUsdPerCall { get; set; } = null;
 }

@@ -232,6 +232,29 @@ public sealed record class MonitorBilling : JsonModel
     }
 
     /// <summary>
+    /// Hourly credits charged for 1 active monitor of each kind.
+    /// </summary>
+    public MonitorBillingCreditsPerMonitorHour? CreditsPerMonitorHour
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<MonitorBillingCreditsPerMonitorHour>(
+                "creditsPerMonitorHour"
+            );
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("creditsPerMonitorHour", value);
+        }
+    }
+
+    /// <summary>
     /// Webhook and event deliveries are included in monitor billing.
     /// </summary>
     public required bool EventsIncluded
@@ -277,6 +300,7 @@ public sealed record class MonitorBilling : JsonModel
         _ = this.ActiveHourlyBurn;
         _ = this.CreditsPerActiveMonitorDay;
         _ = this.CreditsPerActiveMonitorHour;
+        this.CreditsPerMonitorHour?.Validate();
         _ = this.EventsIncluded;
         _ = this.InstantCheckIntervalSeconds;
         _ = this.UnlimitedSlots;
@@ -315,6 +339,101 @@ class MonitorBillingFromRaw : IFromRawJson<MonitorBilling>
     /// <inheritdoc/>
     public MonitorBilling FromRawUnchecked(IReadOnlyDictionary<string, JsonElement> rawData) =>
         MonitorBilling.FromRawUnchecked(rawData);
+}
+
+[JsonConverter(
+    typeof(JsonModelConverter<
+        MonitorBillingCreditsPerMonitorHour,
+        MonitorBillingCreditsPerMonitorHourFromRaw
+    >)
+)]
+public sealed record class MonitorBillingCreditsPerMonitorHour : JsonModel
+{
+    /// <summary>
+    /// Hourly credits charged for 1 active account monitor.
+    /// </summary>
+    public required string Account
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNotNullClass<string>("account");
+        }
+        init { this._rawData.Set("account", value); }
+    }
+
+    /// <summary>
+    /// Hourly credits charged for 1 active keyword monitor.
+    /// </summary>
+    public required string Keyword
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNotNullClass<string>("keyword");
+        }
+        init { this._rawData.Set("keyword", value); }
+    }
+
+    /// <summary>
+    /// Hourly credits charged for 1 active post monitor.
+    /// </summary>
+    public required string Post
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNotNullClass<string>("post");
+        }
+        init { this._rawData.Set("post", value); }
+    }
+
+    /// <inheritdoc/>
+    public override void Validate()
+    {
+        _ = this.Account;
+        _ = this.Keyword;
+        _ = this.Post;
+    }
+
+    public MonitorBillingCreditsPerMonitorHour() { }
+
+#pragma warning disable CS8618
+    [SetsRequiredMembers]
+    public MonitorBillingCreditsPerMonitorHour(
+        MonitorBillingCreditsPerMonitorHour monitorBillingCreditsPerMonitorHour
+    )
+        : base(monitorBillingCreditsPerMonitorHour) { }
+#pragma warning restore CS8618
+
+    public MonitorBillingCreditsPerMonitorHour(IReadOnlyDictionary<string, JsonElement> rawData)
+    {
+        this._rawData = new(rawData);
+    }
+
+#pragma warning disable CS8618
+    [SetsRequiredMembers]
+    MonitorBillingCreditsPerMonitorHour(FrozenDictionary<string, JsonElement> rawData)
+    {
+        this._rawData = new(rawData);
+    }
+#pragma warning restore CS8618
+
+    /// <inheritdoc cref="MonitorBillingCreditsPerMonitorHourFromRaw.FromRawUnchecked"/>
+    public static MonitorBillingCreditsPerMonitorHour FromRawUnchecked(
+        IReadOnlyDictionary<string, JsonElement> rawData
+    )
+    {
+        return new(FrozenDictionary.ToFrozenDictionary(rawData));
+    }
+}
+
+class MonitorBillingCreditsPerMonitorHourFromRaw : IFromRawJson<MonitorBillingCreditsPerMonitorHour>
+{
+    /// <inheritdoc/>
+    public MonitorBillingCreditsPerMonitorHour FromRawUnchecked(
+        IReadOnlyDictionary<string, JsonElement> rawData
+    ) => MonitorBillingCreditsPerMonitorHour.FromRawUnchecked(rawData);
 }
 
 [JsonConverter(typeof(PlanConverter))]

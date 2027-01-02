@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using XTwitterScraper.Core;
@@ -112,6 +113,14 @@ public interface ITweetService
     );
 
     /// <summary>
+    /// Lazily auto-paginates quote tweets across cursor pages.
+    /// </summary>
+    IAsyncEnumerable<SearchTweet> GetQuotesAutoPaginate(
+        TweetGetQuotesParams parameters,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Returns direct replies. Complete mode merges available timeline views, supported
     /// rankings, every forward cursor module, labeled hidden-content branches, time
     /// partitions, and search. It separates nested replies and returns 424 below 80%
@@ -126,6 +135,14 @@ public interface ITweetService
     Task<TweetGetRepliesResponse> GetReplies(
         string id,
         TweetGetRepliesParams? parameters = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Lazily auto-paginates replies to a tweet across cursor pages.
+    /// </summary>
+    IAsyncEnumerable<SearchTweet> GetRepliesAutoPaginate(
+        TweetGetRepliesParams parameters,
         CancellationToken cancellationToken = default
     );
 
@@ -163,6 +180,14 @@ public interface ITweetService
     /// Search tweets by query, Tweet ID, X status URL, or account date window
     /// </summary>
     Task<PaginatedTweets> Search(
+        TweetSearchParams parameters,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Lazily auto-paginates search results across cursor pages.
+    /// </summary>
+    IAsyncEnumerable<SearchTweet> SearchAutoPaginate(
         TweetSearchParams parameters,
         CancellationToken cancellationToken = default
     );

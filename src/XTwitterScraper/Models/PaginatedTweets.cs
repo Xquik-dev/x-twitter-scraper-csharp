@@ -203,6 +203,27 @@ public record class PaginatedTweets : JsonModel
     }
 
     /// <summary>
+    /// Present as false only on cursor pages when X search was busy and the page ended early.
+    /// </summary>
+    public bool? Complete
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("complete");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("complete", value);
+        }
+    }
+
+    /// <summary>
     /// Present on a last page that X cut short. `stalled` means X returned no new
     /// results 2 times in a row, 30 s apart. The list may hold more. Read it again
     /// later without cursor.
@@ -357,6 +378,7 @@ public record class PaginatedTweets : JsonModel
         _ = this.ReadBackTo;
         _ = this.HiddenTimeline;
         _ = this.WindowComplete;
+        _ = this.Complete;
         this.EndReason?.Validate();
         _ = this.SearchedQuery;
         this.SearchContext?.Validate();

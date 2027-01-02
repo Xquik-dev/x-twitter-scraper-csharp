@@ -25,6 +25,11 @@ public class XTwitterScraperExceptionFactory
                 StatusCode = statusCode,
                 ResponseBody = responseBody,
             },
+            402 => new XTwitterScraperPaymentRequiredException()
+            {
+                StatusCode = statusCode,
+                ResponseBody = responseBody,
+            },
             403 => new XTwitterScraperForbiddenException()
             {
                 StatusCode = statusCode,
