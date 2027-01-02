@@ -21,7 +21,10 @@ public class IdempotencyTest : TestBase
 {
     const string UuidV4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
 
-    static XTwitterScraperClient ClientWithHandler(HttpMessageHandler handler, int maxRetries = 2) =>
+    static XTwitterScraperClient ClientWithHandler(
+        HttpMessageHandler handler,
+        int maxRetries = 2
+    ) =>
         new()
         {
             BaseUrl = "http://localhost",
@@ -214,13 +217,12 @@ public class IdempotencyTest : TestBase
         Assert.Equal(HttpStatusCode.OK, okResponse.StatusCode);
         Assert.Equal("caller-key-1", seenKey);
 
-        var ex = await Assert.ThrowsAsync<XTwitterScraper4xxException>(async () =>
-        {
-            await client.WithRawResponse.Execute(
+        var ex = await Assert.ThrowsAsync<XTwitterScraper4xxException>(() =>
+            client.WithRawResponse.Execute(
                 new HttpRequest<BlankParams> { Method = HttpMethod.Post, Params = new() },
                 TestContext.Current.CancellationToken
-            );
-        });
+            )
+        );
         Assert.Equal(HttpStatusCode.Conflict, ex.StatusCode);
         Assert.Equal(1, conflictAttempts);
     }
