@@ -492,6 +492,30 @@ public sealed record class Article : JsonModel
         }
     }
 
+    /// <summary>
+    /// Field paths Xquik could not return on the author or an embedded post.
+    /// </summary>
+    public IReadOnlyList<string>? FailedFields
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("failedFields");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<string>?>(
+                "failedFields",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -520,6 +544,7 @@ public sealed record class Article : JsonModel
         {
             item.Validate();
         }
+        _ = this.FailedFields;
     }
 
     public Article() { }

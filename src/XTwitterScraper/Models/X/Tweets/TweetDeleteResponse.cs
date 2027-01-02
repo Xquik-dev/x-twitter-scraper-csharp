@@ -1019,6 +1019,27 @@ public sealed record class TweetDeleteResponseBilling : JsonModel
         init { this._rawData.Set("plannedCredits", value); }
     }
 
+    /// <summary>
+    /// Credits charged for successful X sign-ins before the write, 10 for 1 sign-in or 20 for 2.
+    /// </summary>
+    public string? SignInCredits
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("signInCredits");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("signInCredits", value);
+        }
+    }
+
     public required ApiEnum<string, TweetDeleteResponseBillingStatus> Status
     {
         get
@@ -1037,6 +1058,7 @@ public sealed record class TweetDeleteResponseBilling : JsonModel
         _ = this.Charged;
         _ = this.ChargedCredits;
         _ = this.PlannedCredits;
+        _ = this.SignInCredits;
         this.Status.Validate();
     }
 
@@ -1647,11 +1669,125 @@ public sealed record class TweetDeleteResponseTarget : JsonModel
         init { this._rawData.Set("type", value); }
     }
 
+    public string? Username
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("username");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("username", value);
+        }
+    }
+
+    public string? Name
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("name");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("name", value);
+        }
+    }
+
+    public string? ProfilePicture
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("profilePicture");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("profilePicture", value);
+        }
+    }
+
+    public bool? IsBlueVerified
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("isBlueVerified");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("isBlueVerified", value);
+        }
+    }
+
+    public string? VerifiedType
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<string>("verifiedType");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("verifiedType", value);
+        }
+    }
+
+    public UserAffiliateLabel? AffiliatesHighlightedLabel
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableClass<UserAffiliateLabel>("affiliatesHighlightedLabel");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("affiliatesHighlightedLabel", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
         _ = this.ID;
         this.Type.Validate();
+        _ = this.Username;
+        _ = this.Name;
+        _ = this.ProfilePicture;
+        _ = this.IsBlueVerified;
+        _ = this.VerifiedType;
+        this.AffiliatesHighlightedLabel?.Validate();
     }
 
     public TweetDeleteResponseTarget() { }

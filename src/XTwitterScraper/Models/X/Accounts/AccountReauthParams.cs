@@ -105,6 +105,27 @@ public record class AccountReauthParams : ParamsBase
         }
     }
 
+    /// <summary>
+    /// Set to true on API-key calls after settling a 429 with reason locked or challenge on x.com.
+    /// </summary>
+    public bool? ManualUnlockConfirmed
+    {
+        get
+        {
+            this._rawBodyData.Freeze();
+            return this._rawBodyData.GetNullableStruct<bool>("manual_unlock_confirmed");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawBodyData.Set("manual_unlock_confirmed", value);
+        }
+    }
+
     public AccountReauthParams() { }
 
 #pragma warning disable CS8618

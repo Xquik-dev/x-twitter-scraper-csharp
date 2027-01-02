@@ -109,6 +109,61 @@ public sealed record class CreditRetrieveTopupStatusResponse : JsonModel
         }
     }
 
+    /// <summary>
+    /// Seconds to wait before polling status_url again while processing, or null when terminal.
+    /// </summary>
+    public long? PollAfterSeconds
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<long>("poll_after_seconds");
+        }
+        init { this._rawData.Set("poll_after_seconds", value); }
+    }
+
+    /// <summary>
+    /// Maximum number of status_url poll attempts while processing, or 0 when terminal.
+    /// </summary>
+    public long? MaxPollAttempts
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<long>("maxPollAttempts");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("maxPollAttempts", value);
+        }
+    }
+
+    /// <summary>
+    /// True only when the paid credit grant for the authenticated account is visible.
+    /// </summary>
+    public bool? GrantVisible
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("grantVisible");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("grantVisible", value);
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -117,6 +172,9 @@ public sealed record class CreditRetrieveTopupStatusResponse : JsonModel
         _ = this.Credits;
         this.ChargedCurrency?.Validate();
         _ = this.ChargedMinorUnits;
+        _ = this.PollAfterSeconds;
+        _ = this.MaxPollAttempts;
+        _ = this.GrantVisible;
     }
 
     public CreditRetrieveTopupStatusResponse() { }

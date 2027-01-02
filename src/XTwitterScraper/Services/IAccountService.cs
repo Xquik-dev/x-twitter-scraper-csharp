@@ -40,6 +40,14 @@ public interface IAccountService
     );
 
     /// <summary>
+    /// Clear linked X username
+    /// </summary>
+    Task<AccountClearXIdentityResponse> ClearXIdentity(
+        AccountClearXIdentityParams? parameters = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Set linked X username
     /// </summary>
     Task<AccountSetXUsernameResponse> SetXUsername(
@@ -75,6 +83,15 @@ public interface IAccountServiceWithRawResponse
     /// </summary>
     Task<HttpResponse<AccountRetrieveResponse>> Retrieve(
         AccountRetrieveParams? parameters = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Returns a raw HTTP response for <c>delete /account/x-identity</c>, but is otherwise the
+    /// same as <see cref="IAccountService.ClearXIdentity(AccountClearXIdentityParams?, CancellationToken)"/>.
+    /// </summary>
+    Task<HttpResponse<AccountClearXIdentityResponse>> ClearXIdentity(
+        AccountClearXIdentityParams? parameters = null,
         CancellationToken cancellationToken = default
     );
 

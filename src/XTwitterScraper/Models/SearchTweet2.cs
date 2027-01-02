@@ -3776,6 +3776,51 @@ public sealed record class SearchTweet2 : JsonModel
         }
     }
 
+    /// <summary>
+    /// True when this post row comes from a stored copy instead of a live read from X.
+    /// </summary>
+    public bool? IsCopy
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<bool>("isCopy");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set("isCopy", value);
+        }
+    }
+
+    /// <summary>
+    /// Field paths Xquik could not return on the author or an embedded post.
+    /// </summary>
+    public IReadOnlyList<string>? FailedFields
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<ImmutableArray<string>>("failedFields");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<string>?>(
+                "failedFields",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -3870,6 +3915,8 @@ public sealed record class SearchTweet2 : JsonModel
         this.QuotedTweet?.Validate();
         this.RetweetedTweet?.Validate();
         this.Author?.Validate();
+        _ = this.IsCopy;
+        _ = this.FailedFields;
     }
 
     public SearchTweet2() { }

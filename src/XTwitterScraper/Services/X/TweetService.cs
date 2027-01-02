@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -175,6 +176,35 @@ public sealed class TweetService : ITweetService
     }
 
     /// <inheritdoc/>
+    public IAsyncEnumerable<SearchTweet> GetQuotesAutoPaginate(
+        TweetGetQuotesParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        async Task<CursorPage<SearchTweet>> FetchPage(
+            TweetGetQuotesParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.GetQuotes(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<SearchTweet>(
+                page.Tweets,
+                page.HasNextPage,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(parameters, parameters.Cursor, ct),
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
     public async Task<TweetGetRepliesResponse> GetReplies(
         TweetGetRepliesParams parameters,
         CancellationToken cancellationToken = default
@@ -196,6 +226,35 @@ public sealed class TweetService : ITweetService
         parameters ??= new();
 
         return this.GetReplies(parameters with { ID = id }, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public IAsyncEnumerable<SearchTweet> GetRepliesAutoPaginate(
+        TweetGetRepliesParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        async Task<CursorPage<SearchTweet>> FetchPage(
+            TweetGetRepliesParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.GetReplies(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<SearchTweet>(
+                page.Tweets,
+                page.HasNextPage,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(parameters, parameters.Cursor, ct),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
@@ -256,6 +315,35 @@ public sealed class TweetService : ITweetService
             .WithRawResponse.Search(parameters, cancellationToken)
             .ConfigureAwait(false);
         return await response.Deserialize(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public IAsyncEnumerable<SearchTweet> SearchAutoPaginate(
+        TweetSearchParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        async Task<CursorPage<SearchTweet>> FetchPage(
+            TweetSearchParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.Search(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<SearchTweet>(
+                page.Tweets,
+                page.HasNextPage,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(parameters, parameters.Cursor, ct),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>

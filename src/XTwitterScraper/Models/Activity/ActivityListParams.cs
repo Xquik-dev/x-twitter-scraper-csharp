@@ -271,6 +271,7 @@ public enum ActivityListParamsFormat
     MdDocument,
     Pdf,
     Txt,
+    Html,
 }
 
 sealed class ActivityListParamsFormatConverter : JsonConverter<ActivityListParamsFormat>
@@ -290,6 +291,7 @@ sealed class ActivityListParamsFormatConverter : JsonConverter<ActivityListParam
             "md-document" => ActivityListParamsFormat.MdDocument,
             "pdf" => ActivityListParamsFormat.Pdf,
             "txt" => ActivityListParamsFormat.Txt,
+            "html" => ActivityListParamsFormat.Html,
             _ => (ActivityListParamsFormat)(-1),
         };
     }
@@ -311,6 +313,7 @@ sealed class ActivityListParamsFormatConverter : JsonConverter<ActivityListParam
                 ActivityListParamsFormat.MdDocument => "md-document",
                 ActivityListParamsFormat.Pdf => "pdf",
                 ActivityListParamsFormat.Txt => "txt",
+                ActivityListParamsFormat.Html => "html",
                 _ => throw new XTwitterScraperInvalidDataException(
                     string.Format("Invalid value '{0}' in {1}", value, nameof(value))
                 ),

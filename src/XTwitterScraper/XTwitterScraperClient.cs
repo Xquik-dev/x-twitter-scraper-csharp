@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -68,6 +69,20 @@ public sealed class XTwitterScraperClient : IXTwitterScraperClient
     {
         get { return this._options.BearerToken; }
         init { this._options.BearerToken = value; }
+    }
+
+    /// <inheritdoc/>
+    public IPaymentHandler? PaymentHandler
+    {
+        get { return this._options.PaymentHandler; }
+        init { this._options.PaymentHandler = value; }
+    }
+
+    /// <inheritdoc/>
+    public decimal? MaxUsdPerCall
+    {
+        get { return this._options.MaxUsdPerCall; }
+        init { this._options.MaxUsdPerCall = value; }
     }
 
     readonly Lazy<IXTwitterScraperClientWithRawResponse> _withRawResponse;
@@ -287,6 +302,20 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
     }
 
     /// <inheritdoc/>
+    public IPaymentHandler? PaymentHandler
+    {
+        get { return this._options.PaymentHandler; }
+        init { this._options.PaymentHandler = value; }
+    }
+
+    /// <inheritdoc/>
+    public decimal? MaxUsdPerCall
+    {
+        get { return this._options.MaxUsdPerCall; }
+        init { this._options.MaxUsdPerCall = value; }
+    }
+
+    /// <inheritdoc/>
     public IXTwitterScraperClientWithRawResponse WithOptions(
         Func<ClientOptions, ClientOptions> modifier
     )
@@ -415,13 +444,21 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
         var idempotencyKey = IsIdempotentSafeMethod(request.Method)
             ? null
             : Guid.NewGuid().ToString("D");
+        IReadOnlyDictionary<string, string>? paymentHeaders = null;
+        var paymentAttempted = false;
         var retries = 0;
         while (true)
         {
             HttpResponse? response = null;
             try
             {
-                response = await ExecuteOnce(request, retries, idempotencyKey, cancellationToken)
+                response = await ExecuteOnce(
+                        request,
+                        retries,
+                        idempotencyKey,
+                        paymentHeaders,
+                        cancellationToken
+                    )
                     .ConfigureAwait(false);
             }
             catch (Exception e)
@@ -430,6 +467,70 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
                 {
                     throw;
                 }
+            }
+
+            if (
+                response != null
+                && response.StatusCode == HttpStatusCode.PaymentRequired
+                && !paymentAttempted
+                && this._options.PaymentHandler != null
+                && request.Params.BodyCanRetry()
+            )
+            {
+                paymentAttempted = true;
+                string challengeBody;
+                try
+                {
+                    challengeBody = await response
+                        .ReadAsString(cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (HttpRequestException e)
+                {
+                    response.Dispose();
+                    throw new XTwitterScraperIOException("I/O Exception", e);
+                }
+
+                var paymentRequired = response.TryGetHeaderValues(
+                    "PAYMENT-REQUIRED",
+                    out var prValues
+                )
+                    ? string.Join(", ", prValues)
+                    : null;
+                var wwwAuthenticate = response.TryGetHeaderValues(
+                    "WWW-Authenticate",
+                    out var waValues
+                )
+                    ? string.Join(", ", waValues)
+                    : null;
+                var challenge = new PaymentChallenge
+                {
+                    StatusCode = response.StatusCode,
+                    PaymentRequiredHeader = paymentRequired,
+                    WwwAuthenticateHeader = wwwAuthenticate,
+                    ResponseBody = challengeBody,
+                    RequestUri = request.Params.Url(this._options),
+                    Method = request.Method,
+                    MaxUsdPerCall = this._options.MaxUsdPerCall,
+                };
+                response.Dispose();
+
+                var authorization = await this
+                    ._options.PaymentHandler.HandlePaymentRequiredAsync(
+                        challenge,
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+                if (authorization != null && authorization.Headers.Count > 0)
+                {
+                    paymentHeaders = authorization.Headers;
+                    continue;
+                }
+
+                throw XTwitterScraperExceptionFactory.CreateApiException(
+                    HttpStatusCode.PaymentRequired,
+                    challengeBody
+                );
             }
 
             if (response != null && (++retries > maxRetries || !ShouldRetry(response)))
@@ -466,6 +567,7 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
         HttpRequest<T> request,
         int retryCount,
         string? idempotencyKey,
+        IReadOnlyDictionary<string, string>? extraHeaders,
         CancellationToken cancellationToken = default
     )
         where T : ParamsBase
@@ -483,6 +585,14 @@ public sealed class XTwitterScraperClientWithRawResponse : IXTwitterScraperClien
             Content = request.Params.BodyContent(),
         };
         request.Params.AddHeadersToRequest(requestMessage, this._options);
+        if (extraHeaders != null)
+        {
+            foreach (var header in extraHeaders)
+            {
+                requestMessage.Headers.Remove(header.Key);
+                requestMessage.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+        }
         if (idempotencyKey != null && !requestMessage.Headers.Contains("Idempotency-Key"))
         {
             requestMessage.Headers.Add("Idempotency-Key", idempotencyKey);

@@ -98,12 +98,12 @@ public sealed record class TweetInsights : JsonModel
     /// <summary>
     /// Likes, replies, reposts and quotes.
     /// </summary>
-    public required double Engagements
+    public required double? Engagements
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<double>("engagements");
+            return this._rawData.GetNullableStruct<double>("engagements");
         }
         init { this._rawData.Set("engagements", value); }
     }

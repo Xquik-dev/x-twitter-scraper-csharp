@@ -9,6 +9,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using XTwitterScraper.Core;
+using XTwitterScraper.Exceptions;
 
 namespace XTwitterScraper.Models;
 
@@ -193,6 +194,32 @@ public sealed record class AuditedFollower : JsonModel
         init { this._rawData.Set("userName", value); }
     }
 
+    /// <summary>
+    /// Counts X did not send for this follower.
+    /// </summary>
+    public IReadOnlyList<ApiEnum<string, AuditedFollowerUnknownCount>>? UnknownCounts
+    {
+        get
+        {
+            this._rawData.Freeze();
+            return this._rawData.GetNullableStruct<
+                ImmutableArray<ApiEnum<string, AuditedFollowerUnknownCount>>
+            >("unknownCounts");
+        }
+        init
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            this._rawData.Set<ImmutableArray<ApiEnum<string, AuditedFollowerUnknownCount>>?>(
+                "unknownCounts",
+                value == null ? null : ImmutableArray.ToImmutableArray(value)
+            );
+        }
+    }
+
     /// <inheritdoc/>
     public override void Validate()
     {
@@ -210,6 +237,10 @@ public sealed record class AuditedFollower : JsonModel
         _ = this.Score;
         _ = this.Signals;
         _ = this.UserName;
+        foreach (var item in this.UnknownCounts ?? [])
+        {
+            item.Validate();
+        }
     }
 
     public AuditedFollower() { }
@@ -248,4 +279,54 @@ class AuditedFollowerFromRaw : IFromRawJson<AuditedFollower>
     /// <inheritdoc/>
     public AuditedFollower FromRawUnchecked(IReadOnlyDictionary<string, JsonElement> rawData) =>
         AuditedFollower.FromRawUnchecked(rawData);
+}
+
+[JsonConverter(typeof(AuditedFollowerUnknownCountConverter))]
+public enum AuditedFollowerUnknownCount
+{
+    Followers,
+    Following,
+    Likes,
+    Posts,
+}
+
+sealed class AuditedFollowerUnknownCountConverter : JsonConverter<AuditedFollowerUnknownCount>
+{
+    public override AuditedFollowerUnknownCount Read(
+        ref Utf8JsonReader reader,
+        global::System.Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        return JsonSerializer.Deserialize<string>(ref reader, options) switch
+        {
+            "followers" => AuditedFollowerUnknownCount.Followers,
+            "following" => AuditedFollowerUnknownCount.Following,
+            "likes" => AuditedFollowerUnknownCount.Likes,
+            "posts" => AuditedFollowerUnknownCount.Posts,
+            _ => (AuditedFollowerUnknownCount)(-1),
+        };
+    }
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        AuditedFollowerUnknownCount value,
+        JsonSerializerOptions options
+    )
+    {
+        JsonSerializer.Serialize(
+            writer,
+            value switch
+            {
+                AuditedFollowerUnknownCount.Followers => "followers",
+                AuditedFollowerUnknownCount.Following => "following",
+                AuditedFollowerUnknownCount.Likes => "likes",
+                AuditedFollowerUnknownCount.Posts => "posts",
+                _ => throw new XTwitterScraperInvalidDataException(
+                    string.Format("Invalid value '{0}' in {1}", value, nameof(value))
+                ),
+            },
+            options
+        );
+    }
 }

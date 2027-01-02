@@ -17,14 +17,14 @@ namespace XTwitterScraper.Models;
 public sealed record class CommunityAnalyticsMetric : JsonModel
 {
     /// <summary>
-    /// Total for this metric during X's latest period.
+    /// Total for this metric during X's latest period, or null when unavailable.
     /// </summary>
-    public required long Count
+    public required long? Count
     {
         get
         {
             this._rawData.Freeze();
-            return this._rawData.GetNotNullStruct<long>("count");
+            return this._rawData.GetNullableStruct<long>("count");
         }
         init { this._rawData.Set("count", value); }
     }

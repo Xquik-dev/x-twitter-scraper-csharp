@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -132,6 +133,35 @@ public sealed class UserService : IUserService
     }
 
     /// <inheritdoc/>
+    public IAsyncEnumerable<UserProfile> RetrieveFollowersAutoPaginate(
+        UserRetrieveFollowersParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        async Task<CursorPage<UserProfile>> FetchPage(
+            UserRetrieveFollowersParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.RetrieveFollowers(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<UserProfile>(
+                page.Users,
+                page.HasNextPage,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(parameters, parameters.Cursor, ct),
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
     public async Task<PaginatedUsers> RetrieveFollowersYouKnow(
         UserRetrieveFollowersYouKnowParams parameters,
         CancellationToken cancellationToken = default
@@ -177,6 +207,35 @@ public sealed class UserService : IUserService
         parameters ??= new();
 
         return this.RetrieveFollowing(parameters with { ID = id }, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public IAsyncEnumerable<UserProfile> RetrieveFollowingAutoPaginate(
+        UserRetrieveFollowingParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        async Task<CursorPage<UserProfile>> FetchPage(
+            UserRetrieveFollowingParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.RetrieveFollowing(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<UserProfile>(
+                page.Users,
+                page.HasNextPage,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(parameters, parameters.Cursor, ct),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
@@ -309,6 +368,35 @@ public sealed class UserService : IUserService
         parameters ??= new();
 
         return this.RetrieveTweets(parameters with { ID = id }, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public IAsyncEnumerable<SearchTweet> RetrieveTweetsAutoPaginate(
+        UserRetrieveTweetsParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        async Task<CursorPage<SearchTweet>> FetchPage(
+            UserRetrieveTweetsParams pageParams,
+            string? previousCursor,
+            CancellationToken ct
+        )
+        {
+            var page = await this.RetrieveTweets(pageParams, ct).ConfigureAwait(false);
+            return new CursorPage<SearchTweet>(
+                page.Tweets,
+                page.HasNextPage,
+                page.NextCursor,
+                (cursor, nextCt) => FetchPage(pageParams with { Cursor = cursor }, cursor, nextCt),
+                page.Validate,
+                previousCursor
+            );
+        }
+
+        return CursorPagination.AutoPaginate(
+            ct => FetchPage(parameters, parameters.Cursor, ct),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>

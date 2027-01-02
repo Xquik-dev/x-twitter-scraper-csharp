@@ -765,6 +765,7 @@ public enum Format
     Pdf,
     Txt,
     Xlsx,
+    Html,
 }
 
 sealed class FormatConverter : JsonConverter<Format>
@@ -784,6 +785,7 @@ sealed class FormatConverter : JsonConverter<Format>
             "pdf" => Format.Pdf,
             "txt" => Format.Txt,
             "xlsx" => Format.Xlsx,
+            "html" => Format.Html,
             _ => (Format)(-1),
         };
     }
@@ -801,6 +803,7 @@ sealed class FormatConverter : JsonConverter<Format>
                 Format.Pdf => "pdf",
                 Format.Txt => "txt",
                 Format.Xlsx => "xlsx",
+                Format.Html => "html",
                 _ => throw new XTwitterScraperInvalidDataException(
                     string.Format("Invalid value '{0}' in {1}", value, nameof(value))
                 ),
