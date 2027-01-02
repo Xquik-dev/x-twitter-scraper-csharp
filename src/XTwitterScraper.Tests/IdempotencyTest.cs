@@ -19,8 +19,7 @@ namespace XTwitterScraper.Tests;
 
 public class IdempotencyTest : TestBase
 {
-    const string UuidV4 =
-        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
+    const string UuidV4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
 
     static XTwitterScraperClient ClientWithHandler(HttpMessageHandler handler, int maxRetries = 2) =>
         new()
