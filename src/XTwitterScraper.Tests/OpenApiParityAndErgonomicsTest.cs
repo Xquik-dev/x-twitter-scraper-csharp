@@ -420,10 +420,7 @@ public class OpenApiParityAndErgonomicsTest : TestBase
 
         var received = new List<Event>();
         await foreach (
-            var ev in streamClient.Events.StreamEvents(
-                null,
-                TestContext.Current.CancellationToken
-            )
+            var ev in streamClient.Events.StreamEvents(null, TestContext.Current.CancellationToken)
         )
         {
             received.Add(ev);
@@ -610,15 +607,14 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         Assert.Equal(179, (int)Code.XDmPasscodeRequired);
         Assert.Equal(180, (int)Code.XNoFreeConnection);
 
-        foreach (
-            var code in new[]
-            {
-                LegacyErrorCode.WindowUnread,
-                LegacyErrorCode.XDmEncryptionRequired,
-                LegacyErrorCode.XDmPasscodeRequired,
-                LegacyErrorCode.XNoFreeConnection,
-            }
-        )
+        LegacyErrorCode[] legacyCodes =
+        [
+            LegacyErrorCode.WindowUnread,
+            LegacyErrorCode.XDmEncryptionRequired,
+            LegacyErrorCode.XDmPasscodeRequired,
+            LegacyErrorCode.XNoFreeConnection,
+        ];
+        foreach (var code in legacyCodes)
         {
             ApiEnum<string, LegacyErrorCode> wrapped = code;
             wrapped.Validate();
@@ -629,15 +625,14 @@ public class OpenApiParityAndErgonomicsTest : TestBase
             Assert.Equal(wrapped, roundtripped);
         }
 
-        foreach (
-            var code in new[]
-            {
-                Code.WindowUnread,
-                Code.XDmEncryptionRequired,
-                Code.XDmPasscodeRequired,
-                Code.XNoFreeConnection,
-            }
-        )
+        Code[] structuredCodes =
+        [
+            Code.WindowUnread,
+            Code.XDmEncryptionRequired,
+            Code.XDmPasscodeRequired,
+            Code.XNoFreeConnection,
+        ];
+        foreach (var code in structuredCodes)
         {
             ApiEnum<string, Code> wrapped = code;
             wrapped.Validate();
