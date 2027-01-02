@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -20,10 +19,8 @@ namespace XTwitterScraper.Tests;
 
 public class IdempotencyTest : TestBase
 {
-    static readonly Regex UuidV4 = new(
-        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-        RegexOptions.Compiled
-    );
+    const string UuidV4 =
+        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
 
     static XTwitterScraperClient ClientWithHandler(HttpMessageHandler handler, int maxRetries = 2) =>
         new()
@@ -95,7 +92,7 @@ public class IdempotencyTest : TestBase
             HttpMethod.Trace,
             HttpMethod.Post,
             HttpMethod.Put,
-            HttpMethod.Patch,
+            new HttpMethod("PATCH"),
             HttpMethod.Delete,
         ];
 
@@ -218,13 +215,14 @@ public class IdempotencyTest : TestBase
         Assert.Equal(HttpStatusCode.OK, okResponse.StatusCode);
         Assert.Equal("caller-key-1", seenKey);
 
-        await Assert.ThrowsAsync<XTwitterScraperConflictException>(async () =>
+        var ex = await Assert.ThrowsAsync<XTwitterScraper4xxException>(async () =>
         {
             await client.WithRawResponse.Execute(
                 new HttpRequest<BlankParams> { Method = HttpMethod.Post, Params = new() },
                 TestContext.Current.CancellationToken
             );
         });
+        Assert.Equal(HttpStatusCode.Conflict, ex.StatusCode);
         Assert.Equal(1, conflictAttempts);
     }
 }
