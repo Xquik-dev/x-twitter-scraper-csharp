@@ -28,7 +28,7 @@ public class IdempotencyTest : TestBase
         new()
         {
             BaseUrl = "http://localhost",
-            HttpClient = new HttpClient(handler),
+            HttpClient = new HttpClient(handler, disposeHandler: false),
             MaxRetries = maxRetries,
         };
 
