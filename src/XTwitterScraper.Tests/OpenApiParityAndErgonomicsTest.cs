@@ -23,6 +23,7 @@ using XTwitterScraper.Models.Activity;
 using XTwitterScraper.Models.Credits;
 using XTwitterScraper.Models.Events;
 using XTwitterScraper.Models.X.Accounts;
+using Models = XTwitterScraper.Models;
 
 namespace XTwitterScraper.Tests;
 
@@ -70,7 +71,11 @@ public class OpenApiParityAndErgonomicsTest : TestBase
 
         var withInner = new XTwitterScraperPaymentRequiredException(
             new HttpRequestException("boom")
-        );
+        )
+        {
+            StatusCode = HttpStatusCode.PaymentRequired,
+            ResponseBody = "",
+        };
         Assert.NotNull(withInner.InnerException);
     }
 
@@ -247,24 +252,24 @@ public class OpenApiParityAndErgonomicsTest : TestBase
                 {
                     var uri = req.RequestUri!.ToString();
                     string json;
-                    if (uri.Contains("/events", StringComparison.Ordinal))
+                    if (uri.IndexOf("/events", StringComparison.Ordinal) >= 0)
                     {
-                        json = uri.Contains("cursor=e2", StringComparison.Ordinal)
+                        json = uri.IndexOf("cursor=e2", StringComparison.Ordinal) >= 0
                             ? """{"events":[{"id":"ev2","data":{},"monitorId":"m1","monitorType":"account","occurredAt":"2027-01-01T00:00:00Z","type":"tweet.new"}],"hasMore":false}"""
                             : """{"events":[{"id":"ev1","data":{},"monitorId":"m1","monitorType":"account","occurredAt":"2027-01-01T00:00:00Z","type":"tweet.new"}],"hasMore":true,"nextCursor":"e2"}""";
                     }
                     else if (
-                        uri.Contains("/followers", StringComparison.Ordinal)
-                        || uri.Contains("/following", StringComparison.Ordinal)
+                        uri.IndexOf("/followers", StringComparison.Ordinal) >= 0
+                        || uri.IndexOf("/following", StringComparison.Ordinal) >= 0
                     )
                     {
-                        json = uri.Contains("cursor=u2", StringComparison.Ordinal)
+                        json = uri.IndexOf("cursor=u2", StringComparison.Ordinal) >= 0
                             ? """{"users":[{"id":"2","username":"bob","name":"Bob"}],"has_next_page":false,"next_cursor":""}"""
                             : """{"users":[{"id":"1","username":"alice","name":"Alice"}],"has_next_page":true,"next_cursor":"u2"}""";
                     }
                     else
                     {
-                        json = uri.Contains("cursor=t2", StringComparison.Ordinal)
+                        json = uri.IndexOf("cursor=t2", StringComparison.Ordinal) >= 0
                             ? """{"tweets":[{"id":"20","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"second","viewCount":5}],"has_next_page":true,"next_cursor":"t2"}"""
                             : """{"tweets":[{"id":"10","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"first","viewCount":5}],"has_next_page":true,"next_cursor":"t2","complete":false}""";
                     }
@@ -485,9 +490,9 @@ public class OpenApiParityAndErgonomicsTest : TestBase
 
         ApiEnum<string, ActivityListParamsFormat> actFmt = ActivityListParamsFormat.Html;
         actFmt.Validate();
-        ApiEnum<string, Models.Draws.Format> drawFmt = Models.Draws.Format.Html;
+        ApiEnum<string, Models::Draws.Format> drawFmt = Models::Draws.Format.Html;
         drawFmt.Validate();
-        ApiEnum<string, Models.Extractions.Format> extFmt = Models.Extractions.Format.Html;
+        ApiEnum<string, Models::Extractions.Format> extFmt = Models::Extractions.Format.Html;
         extFmt.Validate();
 
         var insights = JsonSerializer.Deserialize<TweetInsights>(
@@ -530,9 +535,9 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         };
         target.Validate();
 
-        var tweetBilling = new Models.X.Tweets.Billing
+        var tweetBilling = new Models::X.Tweets.Billing
         {
-            Status = Models.X.Tweets.Status.Charged,
+            Status = Models::X.Tweets.Status.Charged,
             Charged = true,
             PlannedCredits = "30",
             ChargedCredits = "40",
@@ -540,9 +545,9 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         };
         tweetBilling.Validate();
 
-        var tweetTarget = new Models.X.Tweets.Target
+        var tweetTarget = new Models::X.Tweets.Target
         {
-            Type = Models.X.Tweets.TargetType.User,
+            Type = Models::X.Tweets.TargetType.User,
             ID = "1",
             Username = "alice",
             Name = "Alice",
@@ -569,7 +574,7 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         signal.Validate();
         Assert.Equal(5, signal.UnknownCounts!.Count);
 
-        var detail = JsonSerializer.Deserialize<Models.X.Tweets.TweetDetail>(
+        var detail = JsonSerializer.Deserialize<Models::X.Tweets.TweetDetail>(
             """{"id":"1","bookmarkCount":0,"likeCount":1,"quoteCount":0,"replyCount":0,"retweetCount":0,"text":"hi","viewCount":2,"isCopy":true,"failedFields":["author.followers"]}""",
             ModelBase.SerializerOptions
         );
@@ -592,7 +597,7 @@ public class OpenApiParityAndErgonomicsTest : TestBase
         {
             Code = Code.WindowUnread,
             Message = "Unread",
-            Type = Models.Type.ApiError,
+            Type = Models::Type.ApiError,
             RetryAfter = 60,
         };
         structured.Validate();
